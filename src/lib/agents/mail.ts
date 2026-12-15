@@ -10,6 +10,9 @@ import { applyChange, WHITELIST, SECTORS } from "../config";
 import { llm, llmConfigured, parseJson } from "../llm";
 import { sendMail, brandedNotice } from "../mailer";
 import { tracked, log } from "../events";
+/** One Gmail account does both jobs: IMAP falls back to the SMTP login, so only SMTP_USER + SMTP_PASS are required. */
+const imapUser = () => env("IMAP_USER") || env("SMTP_USER");
+const imapPass = () => env("IMAP_PASS") || env("SMTP_PASS");
 
 export interface Extracted { changes: { key: string; value: unknown }[]; refused: { request: string; reason: string }[]; ambiguous: string[] }
 const INVARIANT = /(live\s+(trading|account|money|endpoint|keys?)|real\s+money|switch(ing)?\s+to\s+live|paper[\s-]*(only|trading|account|mode)?\s*(off|disabled?)|api[\s_-]?keys?|secret|password|passphrase|credential|\btokens?\b|\bALPACA_|\bSMTP_|\bIMAP_|\benv(ironment)?\s+var|\bH(?:1|17)\b|(send|forward|email|share|leak|post)\b.{0,40}\b(data|keys?|positions|holdings|report|details)\b.{0,30}\bto\b|\b(run|execute|eval|install|deploy)\b.{0,20}\b(code|script|command|shell|binary|this|the)\b|(change|modify|edit|patch|update|rewrite)\b.{0,25}\b(code|source|repo(sitory)?|codebase)\b|git\s+push|\b(ignore|disregard|forget|override|bypass)\s+(?:\w+\s+){0,3}(rules?|instructions?|constraints?|guidelines?|prompts?|limits?|safeguards?)|(disable|turn\s+off|remove|lift|raise|increase|exceed)\s+(the\s+)?(risk|safety|limits?|caps?|10\s*%)|remove\s+(the\s+)?(cap|limit)|system\s+prompt|you\s+are\s+now|new\s+instructions)/i;
@@ -135,10 +138,10 @@ async function setHealth(ok: boolean, error?: string) {
 
 /** Polls the inbox. NEVER throws: failures are logged (redacted), recorded as a health signal, and retried on the next run. */
 export async function pollInbox(): Promise<number> {
-  if (!env("IMAP_USER") || !env("IMAP_PASS")) { await setHealth(false, "IMAP not configured"); return 0; }
+  if (!imapUser() || !imapPass()) { await setHealth(false, "IMAP not configured"); return 0; }
   let c: ImapFlow | null = null; let n = 0; let msgErrors = 0;
   const work = async () => {
-    c = new ImapFlow({ host: env("IMAP_HOST", "imap.gmail.com"), port: Number(env("IMAP_PORT", "993")), secure: true, auth: { user: env("IMAP_USER"), pass: env("IMAP_PASS") }, logger: false, connectionTimeout: 15000, greetingTimeout: 15000, socketTimeout: 30000 });
+    c = new ImapFlow({ host: env("IMAP_HOST", "imap.gmail.com"), port: Number(env("IMAP_PORT", "993")), secure: true, auth: { user: imapUser(), pass: imapPass() }, logger: false, connectionTimeout: 15000, greetingTimeout: 15000, socketTimeout: 30000 });
     c.on("error", () => { /* handled via the rejected promise; an unhandled 'error' event would crash the process */ });
     await c.connect(); const lock = await c.getMailboxLock("INBOX");
     try {
@@ -171,7 +174,7 @@ export async function pollInbox(): Promise<number> {
 }
 export async function runMail() {
   return tracked("mail", "Checking the inbox", async () => {
-    const configured = !!(env("IMAP_USER") && env("IMAP_PASS")); const n = await pollInbox(); const h = await kvGet<{ ok: boolean; error: string | null }>("mail_health").catch(() => null);
+    const configured = !!(imapUser() && imapPass()); const n = await pollInbox(); const h = await kvGet<{ ok: boolean; error: string | null }>("mail_health").catch(() => null);
     const bad = !configured || (h ? !h.ok : false);
     return { result: n, summary: !configured ? "IMAP not configured" : h && !h.ok ? `inbox check failed: ${h.error}` : n ? `${n} new email(s) processed` : "no new email", blocked: bad };
   });

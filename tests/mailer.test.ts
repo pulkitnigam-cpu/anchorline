@@ -14,9 +14,14 @@ beforeEach(() => {
 
 describe("mailer", () => {
   it("refuses to send when SMTP is not configured and says so (never a silent success)", async () => {
-    for (const k of ["SMTP_HOST", "SMTP_USER", "SMTP_PASS"]) { const keep = process.env[k]; delete process.env[k];
+    // SMTP_HOST defaults to smtp.gmail.com, so only the login and the app password are required.
+    for (const k of ["SMTP_USER", "SMTP_PASS"]) { const keep = process.env[k]; delete process.env[k];
       expect(mailConfigured()).toBe(false); const r = await sendMail(o()); expect(r.ok).toBe(false); expect(r.status).toBe("not_configured"); expect(r.error).toMatch(/not configured/i); process.env[k] = keep; }
-    expect(tx.create).not.toHaveBeenCalled(); expect((await rows()).map((x) => x.status)).toEqual(["not_configured", "not_configured", "not_configured"]);
+    expect(tx.create).not.toHaveBeenCalled(); expect((await rows()).map((x) => x.status)).toEqual(["not_configured", "not_configured"]);
+  });
+  it("defaults the SMTP host to Gmail when SMTP_HOST is not set", async () => {
+    delete process.env.SMTP_HOST; expect(mailConfigured()).toBe(true);
+    const r = await sendMail(o()); expect(r.ok).toBe(true); expect(tx.create.mock.calls[0][0]).toMatchObject({ host: "smtp.gmail.com", port: 465, secure: true });
   });
   it("sends via SMTP and records status=sent in emails_out (with the pdf flag)", async () => {
     const r = await sendMail(o({ pdf: new Uint8Array([1, 2, 3]) })); expect(r).toMatchObject({ ok: true, status: "sent", attempts: 1 });

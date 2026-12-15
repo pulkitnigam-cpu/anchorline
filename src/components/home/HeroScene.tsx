@@ -17,7 +17,10 @@ export function HeroScene() {
   }, []);
   return (
     <div className="pointer-events-none fixed inset-0 z-0" aria-hidden data-hero={mode}>
-      <Poster className={`absolute inset-0 transition-opacity duration-700 ${mode === "3d" && ready ? "opacity-0" : "opacity-100"}`} />
+      {/* Phones: light SVG poster. Desktop: a pre-rendered frame of the real 3D scene, shown while the scene loads or if WebGL is off. */}
+      <Poster className={`absolute inset-0 min-[900px]:hidden`} />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/hero-3d.webp" alt="" fetchPriority="high" className={`absolute inset-0 hidden h-full w-full object-cover transition-opacity duration-700 min-[900px]:block ${mode === "3d" && ready ? "opacity-0" : "opacity-100"}`} />
       {mode === "3d" && <div className="pointer-events-auto absolute inset-0"><Scene active={active} onReady={() => setTimeout(() => setReady(true), 400)} /></div>}
     </div>
   );
