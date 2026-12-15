@@ -18,3 +18,4 @@ target_completed_trades: 20
 family_share_pct: 7.142857  # representative family: 1/14 pro-rata
 hosting_cost_per_day_usd: 0.08
 llm_price_per_mtok: { input: 0.30, output: 2.50 }   # used to estimate cost when the provider does not report it
+iex_volume_scale: 30      # paper accounts get IEX-only volume (~3% of consolidated); scale it before applying rubric volume/dollar-volume thresholds
