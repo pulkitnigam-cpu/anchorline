@@ -8,10 +8,13 @@ export function CandleChart({ data, height = 320, onMarker }: { data: ChartData 
   const host = useRef<HTMLDivElement>(null); const [theme] = useTheme(); const chartRef = useRef<IChartApi | null>(null);
   useEffect(() => {
     if (!host.current || !data) return;
-    const cs = getComputedStyle(document.documentElement); const v = (n: string) => cs.getPropertyValue(n).trim();
+    const cs = getComputedStyle(document.documentElement);
+    // Tokens are oklch(); the chart library wants hex. Paint one pixel and read it back as #rrggbb.
+    const cv = document.createElement("canvas"); cv.width = cv.height = 1; const cx = cv.getContext("2d", { willReadFrequently: true });
+    const v = (n: string) => { const raw = cs.getPropertyValue(n).trim(); if (!cx || !raw) return raw || "#888888"; cx.clearRect(0, 0, 1, 1); cx.fillStyle = raw; cx.fillRect(0, 0, 1, 1); const d = cx.getImageData(0, 0, 1, 1).data; return "#" + [d[0], d[1], d[2]].map((x) => x.toString(16).padStart(2, "0")).join(""); };
     const up = v("--up"), down = v("--down"), line = v("--line"), mute = v("--mute"), ink = v("--ink");
     const chart = createChart(host.current, {
-      height, autoSize: true, layout: { background: { type: ColorType.Solid, color: "transparent" }, textColor: mute, fontFamily: "Inter Variable, system-ui", fontSize: 11, attributionLogo: false },
+      height, autoSize: true, layout: { background: { type: ColorType.Solid, color: "transparent" }, textColor: mute, fontFamily: "Instrument Sans Variable, system-ui", fontSize: 11, attributionLogo: false },
       grid: { vertLines: { visible: false }, horzLines: { color: line } }, rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.08, bottom: 0.25 } },
       timeScale: { borderVisible: false, timeVisible: data.tf !== "1M", secondsVisible: false }, crosshair: { vertLine: { color: mute, labelBackgroundColor: ink }, horzLine: { color: mute, labelBackgroundColor: ink } },
       handleScale: { mouseWheel: false }, handleScroll: { mouseWheel: false },

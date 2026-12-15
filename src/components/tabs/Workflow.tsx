@@ -33,7 +33,7 @@ const INFO: Record<AgentName, { does: string; ins: string; outs: string }> = {
   mail: { does: "Reads instructions from Karthik's email and sends reports. Only accepts allow-listed senders.", ins: "Inbox", outs: "Replies, config changes" },
 };
 const GATE_NODE: Record<string, NodeId> = { event: "analyst", sector: "sector", stock: "stock", risk: "risk" };
-const BLUE = "#387ed1";
+const BLUE = "var(--brass)";
 type Vis = "idle" | "running" | "done" | "bad" | "past" | "replay";
 /** Straight-line edge ("M x,y H x2" / "M x,y V y2") -> start point and delta, so dots can travel with CSS transforms. */
 function seg(path: string) { const m = /M(-?[\d.]+),(-?[\d.]+)\s*([HV])(-?[\d.]+)/.exec(path); if (!m) return { x: 0, y: 0, dx: 0, dy: 0 }; const x = +m[1], y = +m[2], t = +m[4]; return m[3] === "H" ? { x, y, dx: t - x, dy: 0 } : { x, y, dx: 0, dy: t - y }; }
@@ -120,7 +120,7 @@ export function Workflow() {
               const p = POS[id]; if (id === "alpaca") return <g key={id}><rect x={p.x - 40} y={p.y - 27} width={80} height={54} rx={10} fill="var(--navy)" /><text x={p.x} y={p.y + 4} textAnchor="middle" fontSize={12} fontWeight={600} fill="#fff">Alpaca</text><text x={p.x} y={p.y + 62} textAnchor="middle" fontSize={10} fill="var(--faint)">paper account</text></g>;
               const v = vis(id); const s = stat(id); const sec = next(id); const cur = sel === id;
               const stroke = v === "running" || v === "replay" ? BLUE : v === "done" || v === "past" ? "var(--up)" : v === "bad" ? "var(--down)" : "var(--line)";
-              const bl = v === "running" || v === "replay" ? BLUE : v === "done" ? "#00b386" : v === "bad" ? "#e5484d" : null;
+              const bl = v === "running" || v === "replay" ? BLUE : v === "done" ? "var(--up)" : v === "bad" ? "var(--down)" : null;
               return (
                 <g key={id} className="wf-node cursor-pointer" onClick={() => setSel(cur ? null : id)} tabIndex={0} role="button" aria-label={`${p.name}: ${v}`} onKeyDown={(e) => e.key === "Enter" && setSel(cur ? null : id)}>
                   {bl && <rect key={bl} className="glow-in" x={p.x - NW / 2} y={p.y - NH / 2} width={NW} height={NH} rx={10} fill={bl} opacity={0.35} filter="url(#glow)" />}

@@ -33,7 +33,7 @@ export function Overview({ view }: { view: View }) {
             <div>
               <div className="text-[13px] text-mute">Portfolio value</div>
               <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
-                <div className="text-[clamp(38px,5.6vw,58px)] font-light leading-none tracking-[-0.035em]"><CountUp id={`equity-${view}`} value={a.equity} format={(v) => money(v, 2)} dur={600} /></div>
+                <div className="kpi-figure text-[clamp(40px,5.8vw,62px)] leading-none"><CountUp id={`equity-${view}`} value={a.equity} format={(v) => money(v, 2)} dur={600} /></div>
                 <div className="flex items-center gap-2 text-[13px]"><span className="text-mute">Today</span><span className={`pill ${sign(a.dayPnl)}`}><Pnl usd={a.dayPnl} dp={0} count={`day-${view}`} /><span className="opacity-80"><Delta v={a.dayPnlPct} /></span></span></div>
               </div>
             </div>

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/inter";
+import "@fontsource-variable/instrument-sans";
+import "@fontsource/young-serif";
 import "./globals.css";
 import { MotionProvider } from "@/components/motion";
 
