@@ -3,9 +3,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 const cache = new Map<string, unknown>();
 export function usePoll<T>(url: string | null, intervalMs = 0, opts: { pauseHidden?: boolean } = {}) {
-  const [data, setData] = useState<T | undefined>(url ? (cache.get(url) as T | undefined) : undefined);
+  const [data, setData] = useState<T | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(!data);
+  const [loading, setLoading] = useState(true);
   const alive = useRef(true);
   const load = useCallback(async () => {
     if (!url) return;

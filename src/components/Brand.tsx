@@ -9,6 +9,6 @@ export function Brand({ dark = false, size = 32, href = "/" }: { dark?: boolean;
       </span>
     </>
   );
-  const cls = "flex items-center gap-2";
+  const cls = "flex shrink-0 items-center gap-2";
   return href ? <a href={href} className={cls} aria-label="Anchorline Capital">{inner}</a> : <span className={cls}>{inner}</span>;
 }

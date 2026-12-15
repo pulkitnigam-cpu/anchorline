@@ -14,13 +14,13 @@ export function Donut({ items, size = 168 }: { items: { sector: string; pct: num
   });
   const cur = sorted.find((s) => s.sector === hi);
   return (
-    <div className="flex items-center gap-6">
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
       <svg width={size} height={size} role="img" aria-label="Allocation by sector">
         {arcs.map((a) => <path key={a.it.sector} d={a.d} fill={a.c} opacity={hi && hi !== a.it.sector ? 0.35 : 1} onMouseEnter={() => setHi(a.it.sector)} onMouseLeave={() => setHi(null)} style={{ transition: "opacity .15s" }} />)}
         <text x={cx} y={cx - 2} textAnchor="middle" fontSize={20} fontWeight={500} fill="var(--ink)" className="num">{cur ? pct(cur.pct, 1) : pct(100 - (items.find((i) => i.sector === "Cash")?.pct ?? 0), 0)}</text>
         <text x={cx} y={cx + 16} textAnchor="middle" fontSize={11} fill="var(--mute)">{cur ? cur.sector : "invested"}</text>
       </svg>
-      <ul className="min-w-0 flex-1 space-y-1.5 text-[12px]">{arcs.map((a) => <li key={a.it.sector} onMouseEnter={() => setHi(a.it.sector)} onMouseLeave={() => setHi(null)} className="flex items-center gap-2"><span className="h-2 w-2 shrink-0 rounded-full" style={{ background: a.c, border: a.it.sector === "Cash" ? "1px solid var(--faint)" : undefined }} /><span className="truncate text-mute">{a.it.sector}</span><span className="num ml-auto">{pct(a.it.pct, 1)}</span></li>)}</ul>
+      <ul className="min-w-[170px] flex-1 space-y-1.5 text-[12px]">{arcs.map((a) => <li key={a.it.sector} onMouseEnter={() => setHi(a.it.sector)} onMouseLeave={() => setHi(null)} className="flex items-center gap-2"><span className="h-2 w-2 shrink-0 rounded-full" style={{ background: a.c, border: a.it.sector === "Cash" ? "1px solid var(--faint)" : undefined }} /><span className="truncate text-mute">{a.it.sector}</span><span className="num ml-auto">{pct(a.it.pct, 1)}</span></li>)}</ul>
     </div>
   );
 }

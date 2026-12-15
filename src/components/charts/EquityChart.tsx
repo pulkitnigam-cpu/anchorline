@@ -28,6 +28,7 @@ export function EquityChart({ data, trades = [], onTrade, height = 260, mode = "
   const onMove = (e: React.MouseEvent<SVGSVGElement>) => { const r = e.currentTarget.getBoundingClientRect(); const px = e.clientX - r.left; const n = mode === "pnl" ? data.dailyPnl.length : pts.length; const i = mode === "pnl" ? Math.floor(((px - pad.l) / (w - pad.l - pad.r)) * n) : Math.round(((px - pad.l) / (w - pad.l - pad.r)) * (n - 1)); setHover(Math.max(0, Math.min(n - 1, i))); };
   return (
     <div ref={ref} style={{ height: H }} className="relative w-full select-none">
+      {w > 0 && mode === "equity" && !g && <div className="grid h-full place-items-center text-[13px] text-mute">The equity curve appears after the first full trading day.</div>}
       {w > 0 && mode === "equity" && g && (
         <svg width={w} height={H} onMouseMove={onMove} onMouseLeave={() => setHover(null)} role="img" aria-label="Equity curve">
           <defs>

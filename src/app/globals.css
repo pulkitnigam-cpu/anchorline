@@ -1,13 +1,13 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #fbfcfd; --surface: #ffffff; --ink: #0b1b2e; --mute: #5f6e82; --faint: #98a4b3; --line: #e4e8ee; --wash: #f2f5f9;
-  --up: #00b386; --up-text: #00946f; --down: #e5484d; --down-text: #d23a40; --link: #2f6fbf; --navy: #0b2545;
+  --paper: #fbfcfd; --surface: #ffffff; --ink: #0b1b2e; --mute: #5f6e82; --faint: #646f81; --line: #e4e8ee; --wash: #f2f5f9;
+  --up: #00b386; --up-text: #007a5b; --down: #e5484d; --down-text: #c0282e; --link: #2f6fbf; --navy: #0b2545;
   --up-soft: rgba(0, 179, 134, 0.08); --down-soft: rgba(229, 72, 77, 0.07); --focus: #387ed1; --shadow: 0 1px 0 rgba(11,27,46,.04), 0 12px 32px -12px rgba(11,27,46,.18);
   color-scheme: light;
 }
 [data-theme="dark"] {
-  --paper: #090f19; --surface: #0e1623; --ink: #e8edf5; --mute: #93a1b5; --faint: #5b6a7f; --line: #1b2636; --wash: #111b2a;
+  --paper: #090f19; --surface: #0e1623; --ink: #e8edf5; --mute: #93a1b5; --faint: #7a8aa0; --line: #1b2636; --wash: #111b2a;
   --up: #00b386; --up-text: #1ccf9f; --down: #e5484d; --down-text: #f2686d; --link: #6aa6ee; --up-soft: rgba(0, 179, 134, 0.12); --down-soft: rgba(229, 72, 77, 0.12);
   --shadow: 0 1px 0 rgba(0,0,0,.4), 0 16px 40px -12px rgba(0,0,0,.6);
   color-scheme: dark;

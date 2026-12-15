@@ -17,7 +17,7 @@ export function Costs() {
         <Stat label="Database" sub={`of ${data.db.limitMb} MB`}>{data.db.sizeMb != null ? `${data.db.sizeMb.toFixed(0)} MB` : "–"}</Stat>
       </div>
       <Section title="Daily cost" right={hi != null ? `${dshort(data.days[hi].date + "T12:00:00Z")} · ${money(data.days[hi].totalUsd)} · ${num(data.days[hi].calls)} calls` : "LLM tokens plus hosting"}>
-        <div className="flex h-28 items-end gap-2 border-b border-line">{data.days.map((d, i) => <button key={d.date} onMouseEnter={() => setHi(i)} onMouseLeave={() => setHi(null)} onFocus={() => setHi(i)} aria-label={`${d.date} ${money(d.totalUsd)}`} className="flex-1 rounded-t bg-ink transition-opacity" style={{ height: `${(d.totalUsd / mx) * 100}%`, opacity: hi == null || hi === i ? 1 : 0.3 }} />)}</div>
+        <div className="flex h-28 items-end justify-start gap-2 border-b border-line">{data.days.map((d, i) => <button key={d.date} onMouseEnter={() => setHi(i)} onMouseLeave={() => setHi(null)} onFocus={() => setHi(i)} aria-label={`${d.date} ${money(d.totalUsd)}`} className="max-w-[96px] flex-1 rounded-t bg-ink transition-opacity" style={{ height: `${(d.totalUsd / mx) * 100}%`, opacity: hi == null || hi === i ? 1 : 0.3 }} />)}</div>
         <div className="mt-1.5 flex justify-between text-[11px] text-faint"><span>{dshort(data.days[0].date + "T12:00:00Z")}</span><span>{dshort(today.date + "T12:00:00Z")}</span></div>
       </Section>
       <div className="grid gap-12 lg:grid-cols-2">

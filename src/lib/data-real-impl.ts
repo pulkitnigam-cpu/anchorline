@@ -20,7 +20,11 @@ async function cachedAlpaca<V>(key: string, fn: () => Promise<V>, fallback: V): 
   try { const v = await Promise.race([fn(), new Promise<never>((_, rej) => setTimeout(() => rej(new Error("slow")), 8000))]); await kvSet(key, v); return v; }
   catch { return (await kvGet<V>(key)) ?? fallback; }
 }
-const tradingDays = async () => (await tradingCalendar()).map((d) => d.date);
+// Falls back to plain weekdays (no holiday knowledge) if the broker calendar is unreachable, so read-only pages still render.
+const tradingDays = async () => {
+  try { return (await tradingCalendar()).map((d) => d.date); }
+  catch { const out: string[] = []; for (let i = -20; i <= 25; i++) { const d = new Date(Date.now() + i * 86400e3); if (d.getUTCDay() % 6 !== 0) out.push(d.toISOString().slice(0, 10)); } return out; }
+};
 
 function rowToTrade(t: any, days: string[], today: string, last?: number | null): T.TradeRow {
   const open = t.status === "OPEN" || t.status === "PENDING"; const entryDay = String(t.entry_day ?? today).slice(0, 10);
@@ -156,7 +160,7 @@ const usd = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
 
 export const getChart: T.DataApi["getChart"] = async (symbol, tf, tradeId) => {
   const cfg = tf === "1D" ? { tfm: "5Min", days: 4 } : tf === "5D" ? { tfm: "30Min", days: 9 } : { tfm: "1Day", days: 45 };
-  const start = new Date(Date.now() - cfg.days * 86400e3).toISOString(); const b = (await alpaca.bars([symbol], cfg.tfm, start))[symbol] ?? [];
+  const start = new Date(Date.now() - cfg.days * 86400e3).toISOString(); const b = (await alpaca.bars([symbol], cfg.tfm, start).catch(() => ({} as Record<string, any[]>)))[symbol] ?? [];
   let candles = b.map((x) => ({ time: Math.floor(new Date(x.t).getTime() / 1000), open: x.o, high: x.h, low: x.l, close: x.c, volume: x.v }));
   if (tf === "1D" && candles.length) { const lastDay = etDate(candles[candles.length - 1].time * 1000); candles = candles.filter((c) => etDate(c.time * 1000) === lastDay); }
   const fills = await q<any>(tradeId ? "select f.*, t.side tside from fills f join trades t on t.id=f.trade_id where f.trade_id=$1" : "select f.*, t.side tside from fills f join trades t on t.id=f.trade_id where f.symbol=$1", [tradeId ?? symbol]);

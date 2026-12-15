@@ -21,7 +21,7 @@ export function DirChip({ d }: { d: string | null | undefined }) {
   if (d === "POSITIVE") return <Chip tone="up">Bullish</Chip>; if (d === "NEGATIVE") return <Chip tone="down">Bearish</Chip>; return <Chip>Neutral</Chip>;
 }
 export function Spark({ data, w = 64, h = 20, color }: { data: number[]; w?: number; h?: number; color?: string }) {
-  if (!data?.length) return null; const mn = Math.min(...data), mx = Math.max(...data), rg = mx - mn || 1;
+  if (!data || data.length < 2) return null; const mn = Math.min(...data), mx = Math.max(...data), rg = mx - mn || 1;
   const pts = data.map((v, i) => `${(i / (data.length - 1)) * w},${h - 2 - ((v - mn) / rg) * (h - 4)}`).join(" ");
   const c = color ?? (data[data.length - 1] >= data[0] ? "var(--up)" : "var(--down)");
   return <svg width={w} height={h} className="overflow-visible" aria-hidden><polyline points={pts} fill="none" stroke={c} strokeWidth={1.4} strokeLinejoin="round" strokeLinecap="round" /></svg>;
