@@ -1,4 +1,5 @@
 // DEMO DATA ONLY. Deterministic fixtures for local UI development (DEMO_MODE=1). Never served in production.
+import { estimateCosts } from "./costs-estimate";
 import fs from "node:fs";
 import path from "node:path";
 import YAML from "yaml";
@@ -450,7 +451,7 @@ export async function getCosts(): Promise<CostsData> {
   const r = rng(11); let cum = 0;
   const days = DAYS.slice(0, 11).reverse().map((d) => { const llm = r2(0.8 + r() * 1.1); const host = 0; cum += llm + host; const calls = Math.round(90 + r() * 80);
     return { date: d.toISOString().slice(0, 10), llmUsd: llm, hostingUsd: host, totalUsd: r2(llm + host), tokensIn: calls * 3200, tokensOut: calls * 420, calls }; });
-  return { days, cumulativeUsd: r2(cum), costPerTrade: r2(cum / TRADES.length), apiErrors: 3,
+  return { estimate: estimateCosts({ priceIn: 0.3, priceOut: 2.5, hostingPerDay: 0.08, pilotDays: 5, targetTrades: 20, model: "gemini-3-flash-preview" }), days, cumulativeUsd: r2(cum), costPerTrade: r2(cum / TRADES.length), apiErrors: 3,
     heartbeats: AGENTS.map((a, i) => ({ agent: a, at: minsAgo(i < 6 ? 1 : 8 + i * 3) })),
     configHistory: [
       { at: minsAgo(60 * 30), key: "sizing.max_new_money_per_day_pct", from: 30, to: 25, source: "Email from Karthik" },
