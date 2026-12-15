@@ -27,12 +27,12 @@ function ScoreRow({ label, value, parts, passMark }: { label: string; value: num
 }
 
 export function TradeDetail({ id, page = false }: { id: number; page?: boolean }) {
-  const { data: t, error, loading } = usePoll<TD>(`/api/trades/${id}`, 60000);
+  const { data: t, error, reload, loading } = usePoll<TD>(`/api/trades/${id}`, 60000);
   const { data: rub } = usePoll<RubricsView>("/api/rubrics");
   const [tf, setTf] = useState<ChartData["tf"]>("1M");
   const { data: chart } = usePoll<ChartData>(t ? `/api/chart?symbol=${t.ticker}&tf=${tf}&tradeId=${t.id}` : null, 60000);
   if (loading && !t) return <div className="space-y-4"><Skeleton className="h-8 w-48" /><Skeleton className="h-24 w-full" /><Skeleton className="h-40 w-full" /></div>;
-  if (!t) return error ? <ErrorNote what="this trade" /> : <div className="py-16 text-center text-[13px] text-mute">Trade not found.</div>;
+  if (!t) return error ? <ErrorNote what="this trade" onRetry={reload} /> : <div className="py-16 text-center text-[13px] text-mute">Trade not found.</div>;
   const g = ((rub?.rubrics as { gates?: Record<string, number> } | undefined)?.gates) ?? {};
   const status = t.status === "OPEN" ? `Open, day ${t.dayOfHold} of 3` : `Closed, ${t.exitReason ? REASON[t.exitReason] : "exited"}`;
   const buy = t.side === "LONG" ? "BUY" : "SHORT"; const sell = t.side === "LONG" ? "SELL" : "COVER";

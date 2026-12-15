@@ -33,7 +33,9 @@ export function Skeleton({ className = "" }: { className?: string }) { return <d
 export function Empty({ title, hint }: { title: string; hint?: string }) {
   return <div className="flex flex-col items-center gap-3 py-16 text-center">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/brand/logo-mark.svg" width={28} height={28} alt="" className="opacity-40" /><div className="text-[14px] font-medium">{title}</div>{hint && <div className="max-w-sm text-[13px] text-mute">{hint}</div>}</div>;
 }
-export function ErrorNote({ what }: { what: string }) { return <div className="py-10 text-center text-[13px] text-mute">Could not load {what}. It will retry automatically.</div>; }
+export function ErrorNote({ what, onRetry }: { what: string; onRetry?: () => void }) {
+  return <div role="alert" className="flex flex-col items-center gap-3 py-12 text-center text-[13px] text-mute"><span>Could not load {what}. It will retry automatically.</span>{onRetry && <button type="button" onClick={onRetry} className="rounded-md border border-line px-3 py-1.5 text-[12px] font-medium text-ink hover:bg-wash">Try now</button>}</div>;
+}
 export function Section({ title, right, children, className = "" }: { title?: string; right?: ReactNode; children: ReactNode; className?: string }) {
   return <m.section className={`${className}`} variants={rise(6, 0.3)} initial="hidden" animate="show">{(title || right) && <header className="mb-3 flex items-baseline justify-between"><h2 className="text-[13px] font-medium">{title}</h2>{right && <div className="text-[12px] text-mute">{right}</div>}</header>}{children}</m.section>;
 }

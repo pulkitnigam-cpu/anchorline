@@ -5,8 +5,8 @@ import { ago, titleCase } from "@/lib/fmt";
 import type { LearningData } from "@/lib/types";
 
 export function Learning() {
-  const { data, error } = usePoll<LearningData>("/api/learning", 60000);
-  if (!data) return error ? <ErrorNote what="learning" /> : <Skeleton className="h-64 w-full" />;
+  const { data, error, reload } = usePoll<LearningData>("/api/learning", 60000);
+  if (!data) return error ? <ErrorNote what="learning" onRetry={reload} /> : <Skeleton className="h-64 w-full" />;
   return (
     <div className="space-y-12">
       <Section title="Source trust" right="Starting value, then learned from closed trades">

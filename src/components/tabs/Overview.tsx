@@ -14,11 +14,11 @@ import type { ChartData, DashboardData, TradeRow, View } from "@/lib/types";
 import { TradesTable } from "./TradesTable";
 
 export function Overview({ view }: { view: View }) {
-  const { data: d, error } = usePoll<DashboardData>(`/api/dashboard?view=${view}`, 30000); const { open } = useDrawer();
+  const { data: d, error, reload } = usePoll<DashboardData>(`/api/dashboard?view=${view}`, 30000); const { open } = useDrawer();
   const [mode, setMode] = useState<"equity" | "pnl">("equity"); const [etf, setEtf] = useState<string | null>(null);
   const { data: trades } = usePoll<TradeRow[]>(view === "anand" ? null : `/api/trades?role=${view}&status=closed`, 60000);
   const { data: chart } = usePoll<ChartData>(etf ? `/api/chart?symbol=${etf}&tf=1M` : null);
-  if (!d) return error ? <ErrorNote what="the dashboard" /> : <div className="space-y-6"><Skeleton className="h-16 w-72" /><Skeleton className="h-64 w-full" /></div>;
+  if (!d) return error ? <ErrorNote what="the dashboard" onRetry={reload} /> : <div className="space-y-6"><Skeleton className="h-16 w-72" /><Skeleton className="h-64 w-full" /></div>;
   const a = d.account; const cap = 10;
   return (
     <div className="space-y-12">

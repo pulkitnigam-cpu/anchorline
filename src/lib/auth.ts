@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
-/** Cron/agent routes require CRON_SECRET (Authorization: Bearer … or x-cron-secret). Refuses everything if the secret is unset in production. */
+/** Cron/agent routes require CRON_SECRET (Authorization: Bearer … or x-cron-secret). Refuses everything if the secret is unset, in every environment. */
 export function authorized(req: NextRequest): boolean {
   const secret = process.env.CRON_SECRET;
-  if (!secret) return process.env.NODE_ENV !== "production";
+  if (!secret) return false; // never open, in any environment: set CRON_SECRET (also in .env.local for dev)
   const got = (req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? req.headers.get("x-cron-secret") ?? "").trim();
   const a = Buffer.from(got), b = Buffer.from(secret); return a.length === b.length && timingSafeEqual(a, b);
 }

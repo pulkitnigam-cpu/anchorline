@@ -5,6 +5,10 @@
   --up: #00b386; --up-text: #007a5b; --down: #e5484d; --down-text: #c0282e; --link: #2f6fbf; --navy: #0b2545;
   --up-soft: rgba(0, 179, 134, 0.08); --down-soft: rgba(229, 72, 77, 0.07); --focus: #387ed1; --shadow: 0 1px 0 rgba(11,27,46,.04), 0 12px 32px -12px rgba(11,27,46,.18);
   color-scheme: light;
+  /* type scale (px) and 4/8 spacing rhythm: use these instead of ad-hoc sizes */
+  --t-xs: 12px; --t-sm: 13px; --t-base: 14px; --t-md: 16px; --t-lg: 22px; --t-xl: 30px;
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-6: 24px; --s-8: 32px; --s-12: 48px;
+  --ease-out: cubic-bezier(.2,.8,.2,1);
 }
 [data-theme="dark"] {
   --paper: #090f19; --surface: #0e1623; --ink: #e8edf5; --mute: #93a1b5; --faint: #7a8aa0; --line: #1b2636; --wash: #111b2a;
@@ -30,7 +34,7 @@ a.link { color: var(--link); } a.link:hover { text-decoration: underline; text-u
 button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; padding: 0; }
 }
 ::selection { background: rgba(0,179,134,.25); }
-.th { font-size: 11px; font-weight: 500; color: var(--mute); letter-spacing: 0.01em; }
+.th { font-size: 12px; font-weight: 500; color: var(--mute); letter-spacing: 0.01em; }
 .rowh { transition: background-color .12s ease, box-shadow .12s ease; } .rowh:hover { background: var(--wash); }
 tr.rowh:hover > td:first-child { box-shadow: inset 2px 0 0 var(--ink); }
 .scroll-x { overflow-x: auto; scrollbar-width: thin; }
@@ -50,6 +54,7 @@ tr.rowh:hover > td:first-child { box-shadow: inset 2px 0 0 var(--ink); }
 .breathe { animation: breathe 2.8s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .pulse-ring, .breathe { animation: none; } }
 @keyframes skeleton { 0%,100% { opacity: .5; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .skel { animation: none; opacity: .7; } }
 .skel { background: var(--wash); border-radius: 6px; animation: skeleton 1.4s ease-in-out infinite; }
 @keyframes drawer-in { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 .drawer-in { animation: drawer-in .22s cubic-bezier(.2,.8,.2,1); }

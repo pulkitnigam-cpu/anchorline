@@ -6,8 +6,8 @@ import { ago, dshort, dtime, money, num, titleCase } from "@/lib/fmt";
 import type { CostsData } from "@/lib/types";
 
 export function Costs() {
-  const { data, error } = usePoll<CostsData>("/api/costs", 60000); const [hi, setHi] = useState<number | null>(null);
-  if (!data) return error ? <ErrorNote what="costs" /> : <Skeleton className="h-64 w-full" />;
+  const { data, error, reload } = usePoll<CostsData>("/api/costs", 60000); const [hi, setHi] = useState<number | null>(null);
+  if (!data) return error ? <ErrorNote what="costs" onRetry={reload} /> : <Skeleton className="h-64 w-full" />;
   const mx = Math.max(...data.days.map((d) => d.totalUsd), 0.01); const today = data.days[data.days.length - 1];
   return (
     <div className="space-y-12">

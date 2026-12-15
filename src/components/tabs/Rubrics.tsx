@@ -37,8 +37,8 @@ function Md({ src }: { src: string }) {
 }
 
 export function Rubrics() {
-  const { data, error } = usePoll<RubricsView>("/api/rubrics");
-  if (!data) return error ? <ErrorNote what="rubrics" /> : <div className="space-y-4"><Skeleton className="h-8 w-64" /><Skeleton className="h-48 w-full" /></div>;
+  const { data, error, reload } = usePoll<RubricsView>("/api/rubrics");
+  if (!data) return error ? <ErrorNote what="rubrics" onRetry={reload} /> : <div className="space-y-4"><Skeleton className="h-8 w-64" /><Skeleton className="h-48 w-full" /></div>;
   const r = data.rubrics as O; const g: O = r.gates ?? {}; const w: O = r.weights ?? {}; const sz: O = r.sizing ?? {}; const pp: O = r.price_plan ?? {}; const sh: O = r.short ?? {}; const ex: O = r.exits ?? {}; const lr: O = r.learning ?? {};
   const worked = data.markdown.match(/## 2\.12[\s\S]*?(?=\n## )/)?.[0]?.split("\n").slice(1).join("\n").trim();
   const funnel: [string, string][] = [["News", "from sources, scored for trust"], ["Event", `${g.event_min}+`], ["Sector", `${g.sector_min}+`], ["Stock", `${g.stock_min}+`], ["Trade", `${g.trade_entry_default}+`], ["Risk Officer", "all limits"], ["Order", "bracket"]];

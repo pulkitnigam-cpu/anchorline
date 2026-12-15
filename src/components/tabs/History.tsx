@@ -24,7 +24,7 @@ export function History({ view }: { view: View }) {
   const [sort, setSort] = useState<SortKey>("openedAt"); const [dir, setDir] = useState<"asc" | "desc">("desc");
   useEffect(() => { const t = setTimeout(() => setDq(f.q), 200); return () => clearTimeout(t); }, [f.q]);
   const qs = useMemo(() => { const p = new URLSearchParams({ sort, dir, role: view }); Object.entries({ ...f, q: dq }).forEach(([k, v]) => v && p.set(k, v)); return p.toString(); }, [f, dq, sort, dir, view]);
-  const { data: rows, error } = usePoll<TradeRow[]>(sub === "trades" ? `/api/trades?${qs}` : null, 30000);
+  const { data: rows, error, reload } = usePoll<TradeRow[]>(sub === "trades" ? `/api/trades?${qs}` : null, 30000);
   const { data: orders } = usePoll<OrderRow[]>(sub === "orders" ? "/api/orders" : null, 30000);
   const { data: skipped } = usePoll<SkippedRow[]>(sub === "skipped" ? "/api/skipped" : null, 30000);
   const { data: all } = usePoll<TradeRow[]>(`/api/trades?role=${view}`); const sources = useMemo(() => [...new Set((all ?? []).map((t) => t.source))], [all]);
@@ -44,7 +44,7 @@ export function History({ view }: { view: View }) {
           <input type="date" value={f.to} onChange={(e) => set("to")(e.target.value)} aria-label="To date" className="num h-8 rounded-md border border-line bg-surface px-2 text-[12.5px]" />
           {Object.entries(f).some(([, v]) => v) && <button className="text-[12px] text-mute hover:text-ink" onClick={() => setF({ q: "", sector: "", source: "", result: "", status: "", from: "", to: "" })}>Clear</button>}
         </div>
-        {!rows ? (error ? <ErrorNote what="trades" /> : <Skeleton className="h-64 w-full" />) : rows.length === 0 ? (Object.values(f).some((v) => v) ? <Empty title="No trades match these filters" hint="Clear a filter to see more." /> : <Empty title="No trades yet" hint="Every trade the pilot makes is listed here with its reason and news link." />) : <TradesTable rows={rows} sort={sort} dir={dir} onSort={onSort} />}
+        {!rows ? (error ? <ErrorNote what="trades" onRetry={reload} /> : <Skeleton className="h-64 w-full" />) : rows.length === 0 ? (Object.values(f).some((v) => v) ? <Empty title="No trades match these filters" hint="Clear a filter to see more." /> : <Empty title="No trades yet" hint="Every trade the pilot makes is listed here with its reason and news link." />) : <TradesTable rows={rows} sort={sort} dir={dir} onSort={onSort} />}
         {rows && rows.length > 0 && <p className="mt-4 text-[12px] text-faint">{rows.length} trade{rows.length === 1 ? "" : "s"}. Click a row to see why it was made.</p>}
       </>}
       {sub === "orders" && (!orders ? <Skeleton className="h-64 w-full" /> : <div className="scroll-x -mx-3"><table className="w-full min-w-[760px] text-[13px]"><thead><tr className="border-b border-line">{["Submitted", "Symbol", "Side", "Type", "Qty", "Filled", "Avg price", "Status", "Order ID"].map((h, i) => <th key={h} className={`th px-3 py-2.5 font-medium ${i >= 4 && i <= 6 ? "text-right" : "text-left"}`}>{h}</th>)}</tr></thead>

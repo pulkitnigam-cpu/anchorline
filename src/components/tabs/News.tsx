@@ -7,9 +7,9 @@ import { ago, titleCase } from "@/lib/fmt";
 import type { NewsCard } from "@/lib/types";
 
 export function News() {
-  const { data, error } = usePoll<NewsCard[]>("/api/news?limit=80", 60000); const { open } = useDrawer(); const now = useNow(30000);
+  const { data, error, reload } = usePoll<NewsCard[]>("/api/news?limit=80", 60000); const { open } = useDrawer(); const now = useNow(30000);
   const [f, setF] = useState<"all" | "traded" | "skipped" | "pending">("all");
-  if (!data) return error ? <ErrorNote what="news" /> : <Skeleton className="h-64 w-full" />;
+  if (!data) return error ? <ErrorNote what="news" onRetry={reload} /> : <Skeleton className="h-64 w-full" />;
   const list = data.filter((n) => f === "all" || (f === "traded" ? n.tradeId != null : f === "pending" ? n.outcome.startsWith("Pending") : n.outcome.startsWith("Skipped")));
   return (
     <div>

@@ -6,8 +6,8 @@ import { money, pct, spct } from "@/lib/fmt";
 import type { DashboardData, View } from "@/lib/types";
 
 export function Positions({ view }: { view: View }) {
-  const { data: d, error } = usePoll<DashboardData>(`/api/dashboard?view=${view}`, 20000); const { open } = useDrawer();
-  if (!d) return error ? <ErrorNote what="positions" /> : <Skeleton className="h-64 w-full" />;
+  const { data: d, error, reload } = usePoll<DashboardData>(`/api/dashboard?view=${view}`, 20000); const { open } = useDrawer();
+  if (!d) return error ? <ErrorNote what="positions" onRetry={reload} /> : <Skeleton className="h-64 w-full" />;
   const rows = d.positions;
   if (!rows.length) return <Empty title="No open positions" hint="New positions appear here the moment the Executor fills an order." />;
   const total = rows.reduce((s, p) => s + p.pnl, 0);
