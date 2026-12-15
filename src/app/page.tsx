@@ -53,9 +53,9 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="flex min-h-[70svh] items-center px-6 sm:px-10"><Reveal as="p" y={20} dur={0.7} className="max-w-[26ch] text-[clamp(26px,3.6vw,46px)] font-medium leading-[1.15] tracking-[-0.025em] text-white/90">It reads the news, picks one stock at a time, and trades under strict limits. <span className="text-white/45">Nothing here is real money.</span></Reveal></section>
+        <section className="flex min-h-[38svh] items-center px-6 sm:px-10"><Reveal as="p" y={20} dur={0.7} className="max-w-[26ch] text-[clamp(26px,3.6vw,46px)] font-medium leading-[1.15] tracking-[-0.025em] text-white/90">It reads the news, picks one stock at a time, and trades under strict limits. <span className="text-white/45">Nothing here is real money.</span></Reveal></section>
 
-        <section className="px-6 py-24 sm:px-10"><div className="mx-auto max-w-[1180px]">
+        <section className="px-6 py-16 sm:px-10"><div className="mx-auto max-w-[1180px]">
           <Reveal as="h2" className="mb-8 text-[14px] font-medium text-white/60">Choose a view</Reveal>
           <div className="grid gap-4 md:grid-cols-3">
             <Reveal className="grid" delay={0}><RoleCard href="/karthik" name="Karthik" line="The full desk. Every trade, score, cost and agent." curve={k?.equityCurve} stats={k ? money(k.account.equity, 0) : "–"} foot={k ? <><Delta v={k.account.dayPnlPct} /> today · {k.positions.length} open positions</> : "Loading"} /></Reveal>
@@ -63,7 +63,7 @@ export default function Home() {
             <Reveal className="grid" delay={0.18}><RoleCard href="/anand" name="Anand" curve={a?.equityCurve} line="A one-page summary of how the pilot is doing." stats={a ? <>{a.account.totalPnlPct >= 0 ? "+" : "-"}{pct(Math.abs(a.account.totalPnlPct), 1)}</> : "–"} foot={a ? <>{a.account.completed} of {a.account.target} trades · {a.account.winRate != null ? pct(a.account.winRate, 0) : "–"} won</> : "Loading"} /></Reveal>
           </div></div></section>
 
-        <section className="px-6 pb-32 sm:px-10"><div className="mx-auto max-w-[1180px] rounded-[24px] border border-white/10 bg-[radial-gradient(900px_300px_at_85%_-20%,rgba(44,240,189,.10),transparent_70%),linear-gradient(180deg,rgba(18,36,60,.55),rgba(10,22,38,.55))] p-7 shadow-[inset_0_1px_0_rgba(255,255,255,.06)] sm:p-12">
+        <section className="px-6 pb-20 sm:px-10"><div className="mx-auto max-w-[1180px] rounded-[24px] border border-white/10 bg-[radial-gradient(900px_300px_at_85%_-20%,rgba(44,240,189,.10),transparent_70%),linear-gradient(180deg,rgba(18,36,60,.55),rgba(10,22,38,.55))] p-7 shadow-[inset_0_1px_0_rgba(255,255,255,.06)] sm:p-12">
           <Reveal className="grid items-end gap-10 lg:grid-cols-[1fr_auto]"><div><h2 className="text-[clamp(22px,2.6vw,32px)] font-medium tracking-tight">Ten agents, seven gates, one paper account.</h2><p className="mt-3 max-w-[50ch] text-[15px] leading-relaxed text-white/55">Each idea has to clear every gate. When one is stopped, the reason is kept and shown.</p></div><Link href="/workflow" className="link text-[14px]" style={{ color: "#2cf0bd" }}>See the live pipeline</Link></Reveal>
           <ol className="mt-10 flex items-center overflow-x-auto pb-2">{steps.map((s, i) => <Reveal as="li" key={s} delay={i * 0.07} y={10} dur={0.45} className="flex shrink-0 items-center"><span className="flex items-center gap-2.5 rounded-full border border-white/12 bg-white/[.03] py-1.5 pl-2 pr-4 text-[13px] text-white/80"><span className="num grid h-5 w-5 place-items-center rounded-full bg-white/10 text-[10.5px] text-white/60">{i + 1}</span>{s}{i === 5 && <span className="h-[6px] w-[6px] rounded-full bg-[#00b386] breathe" />}</span>{i < steps.length - 1 && <span className="h-px w-6 bg-[linear-gradient(90deg,rgba(255,255,255,.18),rgba(44,240,189,.35))] sm:w-10" />}</Reveal>)}</ol>
         </div></section>

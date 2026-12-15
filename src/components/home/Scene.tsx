@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { Environment, Lightformer, MeshReflectorMaterial } from "@react-three/drei";
 
 function rng(seed: number) { let s = seed; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 const N = 56;
@@ -72,18 +73,42 @@ function RiseLine({ curve, grow }: { curve: THREE.CatmullRomCurve3; grow: React.
 function Anchor() {
   const g = useRef<THREE.Group>(null);
   const parts = useMemo(() => {
-    const mk = (pts: THREE.Vector3[], r = 0.07) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.5), 48, r, 10, false);
     const v = (x: number, y: number) => new THREE.Vector3(x, y, 0);
-    const arc: THREE.Vector3[] = []; for (let i = 0; i <= 24; i++) { const a = Math.PI * (0.06 + 0.88 * (i / 24)); arc.push(v(-Math.cos(a) * 1.5, -1.5 - Math.sin(a) * 1.1 + 1.1 * 0.0)); }
-    return { shank: mk([v(0, 1.35), v(0, -2.35)]), stock: mk([v(-0.7, 0.95), v(0.7, 0.95)]), arc: mk(arc), l: mk([v(-1.5, -1.5), v(-1.78, -1.12), v(-1.2, -1.25)], 0.07), r: mk([v(1.5, -1.5), v(1.78, -1.12), v(1.2, -1.25)], 0.07),
-      ring: new THREE.TorusGeometry(0.34, 0.07, 12, 40) };
+    const mk = (pts: THREE.Vector3[], r: number, seg = 96) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.5), seg, r, 24, false);
+    const arc: THREE.Vector3[] = []; for (let i = 0; i <= 40; i++) { const a = Math.PI * (0.02 + 0.96 * (i / 40)); arc.push(v(-Math.cos(a) * 1.55, -1.7 - Math.sin(a) * 1.05 + 0.95)); }
+    // fluke: a beveled arrowhead extruded from a 2D shape
+    const sh = new THREE.Shape(); sh.moveTo(0, 0.42); sh.quadraticCurveTo(0.34, 0.1, 0.46, -0.22); sh.quadraticCurveTo(0.12, -0.08, 0, -0.1); sh.quadraticCurveTo(-0.12, -0.08, -0.46, -0.22); sh.quadraticCurveTo(-0.34, 0.1, 0, 0.42);
+    const fluke = new THREE.ExtrudeGeometry(sh, { depth: 0.16, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.07, bevelSegments: 8, curveSegments: 24 }); fluke.center();
+    return { shank: mk([v(0, 1.28), v(0, -1.85)], 0.115, 40), stock: mk([v(-0.82, 0.88), v(0.82, 0.88)], 0.085, 40), arc: mk(arc, 0.11), ring: new THREE.TorusGeometry(0.36, 0.085, 32, 96), cap: new THREE.SphereGeometry(0.115, 32, 32), cap2: new THREE.SphereGeometry(0.09, 32, 32), fluke };
   }, []);
-  useFrame((s) => { if (g.current) { g.current.rotation.y = Math.sin(s.clock.elapsedTime * 0.35) * 0.45 - 0.3; g.current.position.y = -1.2 + Math.sin(s.clock.elapsedTime * 0.6) * 0.08; } });
-  const m = <meshStandardMaterial color="#f4f8ff" roughness={0.25} metalness={0.4} emissive="#9db8dc" emissiveIntensity={0.18} />;
-  return (<group ref={g} position={[-4.3, -1.2, 0.8]} scale={0.62}>
-    <mesh geometry={parts.shank}>{m}</mesh><mesh geometry={parts.stock}>{m}</mesh><mesh geometry={parts.arc}>{m}</mesh><mesh geometry={parts.l}>{m}</mesh><mesh geometry={parts.r}>{m}</mesh>
-    <mesh geometry={parts.ring} position={[0, 1.72, 0]}>{m}</mesh>
+  useFrame((s) => { if (g.current) { g.current.rotation.y = Math.sin(s.clock.elapsedTime * 0.35) * 0.4 - 0.25; g.current.position.y = Math.sin(s.clock.elapsedTime * 0.6) * 0.07; } });
+  const m = <meshPhysicalMaterial color="#f2f6ff" roughness={0.24} metalness={0.92} clearcoat={1} clearcoatRoughness={0.1} envMapIntensity={2.6} />;
+  return (<group ref={g} position={[-1.15, 0.55, 1.2]} scale={0.8}>
+    <mesh geometry={parts.shank}>{m}</mesh><mesh geometry={parts.stock}>{m}</mesh><mesh geometry={parts.arc}>{m}</mesh>
+    <mesh geometry={parts.ring} position={[0, 1.66, 0]}>{m}</mesh>
+    <mesh geometry={parts.cap} position={[0, -1.85, 0]}>{m}</mesh><mesh geometry={parts.cap2} position={[-0.82, 0.88, 0]}>{m}</mesh><mesh geometry={parts.cap2} position={[0.82, 0.88, 0]}>{m}</mesh>
+    <mesh geometry={parts.fluke} position={[-1.56, -0.95, 0]} rotation={[0, 0, -0.95]}>{m}</mesh>
+    <mesh geometry={parts.fluke} position={[1.56, -0.95, 0]} rotation={[0, 0, 0.95]}>{m}</mesh>
   </group>);
+}
+
+/** A procedural studio environment (no network): soft key, teal rim, cool fill. Gives the chrome real reflections. */
+function Studio() {
+  return (<Environment resolution={256} frames={1}>
+    <color attach="background" args={["#050b14"]} />
+    <Lightformer form="rect" intensity={3.2} position={[-5, 4, 6]} scale={[7, 3, 1]} color="#dce9ff" />
+    <Lightformer form="rect" intensity={2.2} position={[6, 2, 3]} scale={[2, 6, 1]} color="#2cf0bd" />
+    <Lightformer form="rect" intensity={2.2} position={[0, -3, 5]} scale={[10, 1.5, 1]} color="#5b86bd" />
+    <Lightformer form="ring" intensity={2.4} position={[0, 6, -4]} scale={4} color="#9db8dc" />
+  </Environment>);
+}
+
+/** Dark mirror floor: the candles and the anchor reflect in it. */
+function Floor() {
+  return (<mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -3.45, -3]}>
+    <planeGeometry args={[60, 40]} />
+    <MeshReflectorMaterial resolution={512} mixBlur={1.2} mixStrength={1.15} blur={[300, 80]} mirror={0.6} roughness={0.9} depthScale={0.9} minDepthThreshold={0.4} maxDepthThreshold={1.4} color="#060d18" metalness={0.5} />
+  </mesh>);
 }
 
 function Dust() {
@@ -111,11 +136,12 @@ export default function Scene({ active, onReady }: { active: boolean; onReady: (
   useEffect(() => { const f = () => { const h = document.documentElement.scrollHeight - innerHeight; scroll.current = h > 0 ? scrollY / h : 0; }; f(); addEventListener("scroll", f, { passive: true }); addEventListener("resize", f); return () => { removeEventListener("scroll", f); removeEventListener("resize", f); }; }, []);
   return (
     <Canvas dpr={[1, 1.75]} frameloop={active ? "always" : "never"} camera={{ position: [-3.1, 0.7, 12.5], fov: 38, near: 0.1, far: 60 }} gl={{ antialias: true, powerPreference: "high-performance", alpha: true }} onCreated={() => onReady()} style={{ position: "absolute", inset: 0 }}>
-      <fog attach="fog" args={["#0a1626", 9, 26]} />
-      <ambientLight intensity={0.55} /><directionalLight position={[4, 8, 6]} intensity={1.4} color="#d9e8ff" /><pointLight position={[2, 2, 3]} intensity={18} distance={12} color="#00b386" />
+      <fog attach="fog" args={["#07101d", 10, 30]} />
+      <Studio />
+      <ambientLight intensity={0.25} /><directionalLight position={[4, 8, 6]} intensity={1.1} color="#d9e8ff" /><pointLight position={[-1, 1.5, 4]} intensity={22} distance={12} color="#00b386" />
       <Rig scroll={scroll} grow={grow} wide={wide} />
       <group rotation={[0, -0.12, 0]}><Candles rows={rows} grow={grow} /><RiseLine curve={curve} grow={grow} /><Anchor /><Dust /></group>
-      <gridHelper args={[60, 60, "#1a3a5f", "#10263f"]} position={[0, -3.6, -6]} />
+      <Floor />
     </Canvas>
   );
 }
