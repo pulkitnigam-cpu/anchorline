@@ -1,0 +1,1029 @@
+{
+  "version": 1,
+  "targets": [
+    "src/app",
+    "src/components"
+  ],
+  "items": [
+    {
+      "kind": "file",
+      "value": "src/app/(app)/anand/page.tsx",
+      "file": "src/app/(app)/anand/page.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/app/(app)/family/[id]/page.tsx",
+      "file": "src/app/(app)/family/[id]/page.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/app/(app)/health/page.tsx",
+      "file": "src/app/(app)/health/page.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/app/(app)/karthik/page.tsx",
+      "file": "src/app/(app)/karthik/page.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/app/(app)/layout.tsx",
+      "file": "src/app/(app)/layout.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/app/(app)/rubrics/page.tsx",
+      "file": "src/app/(app)/rubrics/page.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/app/(app)/template.tsx",
+      "file": "src/app/(app)/template.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/app/(app)/trade/[id]/opengraph-image.tsx",
+      "file": "src/app/(app)/trade/[id]/opengraph-image.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/app/(app)/trade/[id]/page.tsx",
+      "file": "src/app/(app)/trade/[id]/page.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/app/(app)/workflow/page.tsx",
+      "file": "src/app/(app)/workflow/page.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/app/api/agent-events/route.ts",
+      "file": "src/app/api/agent-events/route.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/app/api/agents/[agent]/route.ts",
+      "file": "src/app/api/agents/[agent]/route.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/app/api/chart/route.ts",
+      "file": "src/app/api/chart/route.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/app/api/costs/route.ts",
+      "file": "src/app/api/costs/route.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/app/api/cron/tick/route.ts",
+      "file": "src/app/api/cron/tick/route.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/app/api/dashboard/route.ts",
+      "file": "src/app/api/dashboard/route.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/app/api/health/route.ts",
+      "file": "src/app/api/health/route.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/app/api/learning/route.ts",
+      "file": "src/app/api/learning/route.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/app/api/news/route.ts",
+      "file": "src/app/api/news/route.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/app/api/orders/route.ts",
+      "file": "src/app/api/orders/route.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/app/api/rubrics/route.ts",
+      "file": "src/app/api/rubrics/route.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/app/api/skipped/route.ts",
+      "file": "src/app/api/skipped/route.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/app/api/ticker/route.ts",
+      "file": "src/app/api/ticker/route.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/app/api/trades/[id]/route.ts",
+      "file": "src/app/api/trades/[id]/route.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/app/api/trades/route.ts",
+      "file": "src/app/api/trades/route.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/app/api/workflow/route.ts",
+      "file": "src/app/api/workflow/route.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/app/globals.css",
+      "file": "src/app/globals.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/app/layout.tsx",
+      "file": "src/app/layout.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/app/page.tsx",
+      "file": "src/app/page.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/",
+      "line": 117,
+      "file": "src/app/page.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/workflow",
+      "line": 119,
+      "file": "src/app/page.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/rubrics",
+      "line": 120,
+      "file": "src/app/page.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/karthik",
+      "line": 121,
+      "file": "src/app/page.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/karthik",
+      "line": 132,
+      "file": "src/app/page.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/workflow",
+      "line": 133,
+      "file": "src/app/page.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/workflow",
+      "line": 161,
+      "file": "src/app/page.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/karthik",
+      "line": 179,
+      "file": "src/app/page.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/family/1",
+      "line": 180,
+      "file": "src/app/page.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/anand",
+      "line": 181,
+      "file": "src/app/page.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPointerMove move",
+      "line": 96,
+      "file": "src/app/page.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/Brand.tsx",
+      "file": "src/components/Brand.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/",
+      "line": 1,
+      "file": "src/components/Brand.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/CostEstimate.tsx",
+      "file": "src/components/CostEstimate.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/components/Dashboard.tsx",
+      "file": "src/components/Dashboard.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/components/DrawerContext.tsx",
+      "file": "src/components/DrawerContext.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/components/NewsRail.tsx",
+      "file": "src/components/NewsRail.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick toggle",
+      "line": 26,
+      "file": "src/components/NewsRail.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick open",
+      "line": 34,
+      "file": "src/components/NewsRail.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/Palette.tsx",
+      "file": "src/components/Palette.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/anand",
+      "line": 18,
+      "file": "src/components/Palette.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/family/1",
+      "line": 18,
+      "file": "src/components/Palette.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseDown setOpen",
+      "line": 26,
+      "file": "src/components/Palette.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseDown e.stopPropagation",
+      "line": 27,
+      "file": "src/components/Palette.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setQ",
+      "line": 28,
+      "file": "src/components/Palette.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onKeyDown if",
+      "line": 29,
+      "file": "src/components/Palette.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseEnter setSel",
+      "line": 30,
+      "file": "src/components/Palette.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick go",
+      "line": 30,
+      "file": "src/components/Palette.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/Shell.tsx",
+      "file": "src/components/Shell.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onChange location.href",
+      "line": 29,
+      "file": "src/components/Shell.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onPalette",
+      "line": 37,
+      "file": "src/components/Shell.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setTheme",
+      "line": 38,
+      "file": "src/components/Shell.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setOpen",
+      "line": 70,
+      "file": "src/components/Shell.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onKeyDown if",
+      "line": 70,
+      "file": "src/components/Shell.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setOpen",
+      "line": 76,
+      "file": "src/components/Shell.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setSheet",
+      "line": 101,
+      "file": "src/components/Shell.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setSheet",
+      "line": 104,
+      "file": "src/components/Shell.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setSheet",
+      "line": 106,
+      "file": "src/components/Shell.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPalette setPal",
+      "line": 119,
+      "file": "src/components/Shell.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "roles",
+      "line": 27,
+      "file": "src/components/Shell.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "system-menu",
+      "line": 74,
+      "file": "src/components/Shell.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "tabs",
+      "line": 85,
+      "file": "src/components/Shell.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "tabs-m",
+      "line": 100,
+      "file": "src/components/Shell.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/TickerBar.tsx",
+      "file": "src/components/TickerBar.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onOpen",
+      "line": 12,
+      "file": "src/components/TickerBar.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onOpen open",
+      "line": 17,
+      "file": "src/components/TickerBar.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/TradeDetail.tsx",
+      "file": "src/components/TradeDetail.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/rubrics",
+      "line": 68,
+      "file": "src/components/TradeDetail.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick parts",
+      "line": 19,
+      "file": "src/components/TradeDetail.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onRetry reload",
+      "line": 35,
+      "file": "src/components/TradeDetail.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setTf",
+      "line": 78,
+      "file": "src/components/TradeDetail.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/TradeDrawer.tsx",
+      "file": "src/components/TradeDrawer.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick close",
+      "line": 27,
+      "file": "src/components/TradeDrawer.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick close",
+      "line": 32,
+      "file": "src/components/TradeDrawer.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/TradePage.tsx",
+      "file": "src/components/TradePage.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/karthik?tab=history",
+      "line": 7,
+      "file": "src/components/TradePage.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/charts/CandleChart.tsx",
+      "file": "src/components/charts/CandleChart.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/components/charts/Donut.tsx",
+      "file": "src/components/charts/Donut.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseEnter setHi",
+      "line": 19,
+      "file": "src/components/charts/Donut.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseLeave setHi",
+      "line": 19,
+      "file": "src/components/charts/Donut.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseEnter setHi",
+      "line": 23,
+      "file": "src/components/charts/Donut.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseLeave setHi",
+      "line": 23,
+      "file": "src/components/charts/Donut.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/charts/EquityChart.tsx",
+      "file": "src/components/charts/EquityChart.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseMove onMove",
+      "line": 33,
+      "file": "src/components/charts/EquityChart.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseLeave setHover",
+      "line": 33,
+      "file": "src/components/charts/EquityChart.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onAnimationEnd setDrawn",
+      "line": 43,
+      "file": "src/components/charts/EquityChart.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onTrade",
+      "line": 45,
+      "file": "src/components/charts/EquityChart.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseMove onMove",
+      "line": 51,
+      "file": "src/components/charts/EquityChart.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseLeave setHover",
+      "line": 51,
+      "file": "src/components/charts/EquityChart.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/charts/Heatmap.tsx",
+      "file": "src/components/charts/Heatmap.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onSelect",
+      "line": 12,
+      "file": "src/components/charts/Heatmap.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/home/HeroScene.tsx",
+      "file": "src/components/home/HeroScene.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onReady setTimeout",
+      "line": 35,
+      "file": "src/components/home/HeroScene.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/home/Poster.tsx",
+      "file": "src/components/home/Poster.tsx",
+      "line": 1
+    },
+    {
+      "kind": "id",
+      "value": "pg",
+      "line": 7,
+      "file": "src/components/home/Poster.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "pb",
+      "line": 7,
+      "file": "src/components/home/Poster.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/home/Scene.tsx",
+      "file": "src/components/home/Scene.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onCreated gl.setClearColor",
+      "line": 188,
+      "file": "src/components/home/Scene.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/motion.tsx",
+      "file": "src/components/motion.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/components/tabs/Costs.tsx",
+      "file": "src/components/tabs/Costs.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onRetry reload",
+      "line": 11,
+      "file": "src/components/tabs/Costs.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseEnter setHi",
+      "line": 22,
+      "file": "src/components/tabs/Costs.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseLeave setHi",
+      "line": 22,
+      "file": "src/components/tabs/Costs.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onFocus setHi",
+      "line": 22,
+      "file": "src/components/tabs/Costs.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/tabs/History.tsx",
+      "file": "src/components/tabs/History.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 11,
+      "file": "src/components/tabs/History.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setSub",
+      "line": 36,
+      "file": "src/components/tabs/History.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick rows",
+      "line": 37,
+      "file": "src/components/tabs/History.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 40,
+      "file": "src/components/tabs/History.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 43,
+      "file": "src/components/tabs/History.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 44,
+      "file": "src/components/tabs/History.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setF",
+      "line": 45,
+      "file": "src/components/tabs/History.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onRetry reload",
+      "line": 47,
+      "file": "src/components/tabs/History.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSort onSort",
+      "line": 47,
+      "file": "src/components/tabs/History.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/tabs/Learning.tsx",
+      "file": "src/components/tabs/Learning.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onRetry reload",
+      "line": 9,
+      "file": "src/components/tabs/Learning.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/tabs/News.tsx",
+      "file": "src/components/tabs/News.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onRetry reload",
+      "line": 12,
+      "file": "src/components/tabs/News.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setF",
+      "line": 16,
+      "file": "src/components/tabs/News.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick open",
+      "line": 25,
+      "file": "src/components/tabs/News.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/tabs/Overview.tsx",
+      "file": "src/components/tabs/Overview.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onRetry reload",
+      "line": 24,
+      "file": "src/components/tabs/Overview.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setMode",
+      "line": 41,
+      "file": "src/components/tabs/Overview.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onTrade open",
+      "line": 42,
+      "file": "src/components/tabs/Overview.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSelect setEtf",
+      "line": 64,
+      "file": "src/components/tabs/Overview.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/tabs/Positions.tsx",
+      "file": "src/components/tabs/Positions.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onRetry reload",
+      "line": 10,
+      "file": "src/components/tabs/Positions.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick p.tradeId",
+      "line": 22,
+      "file": "src/components/tabs/Positions.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onKeyDown e.key",
+      "line": 22,
+      "file": "src/components/tabs/Positions.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick p.tradeId",
+      "line": 34,
+      "file": "src/components/tabs/Positions.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onKeyDown e.key",
+      "line": 34,
+      "file": "src/components/tabs/Positions.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/tabs/Rubrics.tsx",
+      "file": "src/components/tabs/Rubrics.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/Anchorline_Scoring_Rubrics.pdf",
+      "line": 49,
+      "file": "src/components/tabs/Rubrics.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onRetry reload",
+      "line": 41,
+      "file": "src/components/tabs/Rubrics.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "funnel",
+      "line": 52,
+      "file": "src/components/tabs/Rubrics.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "scores",
+      "line": 57,
+      "file": "src/components/tabs/Rubrics.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "sizing",
+      "line": 69,
+      "file": "src/components/tabs/Rubrics.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "plan",
+      "line": 78,
+      "file": "src/components/tabs/Rubrics.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "exits",
+      "line": 86,
+      "file": "src/components/tabs/Rubrics.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "short",
+      "line": 88,
+      "file": "src/components/tabs/Rubrics.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "trust",
+      "line": 90,
+      "file": "src/components/tabs/Rubrics.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "example",
+      "line": 95,
+      "file": "src/components/tabs/Rubrics.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/tabs/TradesTable.tsx",
+      "file": "src/components/tabs/TradesTable.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onSort",
+      "line": 17,
+      "file": "src/components/tabs/TradesTable.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick open",
+      "line": 28,
+      "file": "src/components/tabs/TradesTable.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onKeyDown e.key",
+      "line": 28,
+      "file": "src/components/tabs/TradesTable.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick open",
+      "line": 41,
+      "file": "src/components/tabs/TradesTable.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/tabs/Workflow.tsx",
+      "file": "src/components/tabs/Workflow.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setMode",
+      "line": 102,
+      "file": "src/components/tabs/Workflow.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setTradeId",
+      "line": 106,
+      "file": "src/components/tabs/Workflow.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick if",
+      "line": 107,
+      "file": "src/components/tabs/Workflow.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setPlaying",
+      "line": 107,
+      "file": "src/components/tabs/Workflow.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setSkipId",
+      "line": 108,
+      "file": "src/components/tabs/Workflow.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setSel",
+      "line": 125,
+      "file": "src/components/tabs/Workflow.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onKeyDown e.key",
+      "line": 125,
+      "file": "src/components/tabs/Workflow.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setSel",
+      "line": 141,
+      "file": "src/components/tabs/Workflow.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "glow",
+      "line": 115,
+      "file": "src/components/tabs/Workflow.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "arr",
+      "line": 116,
+      "file": "src/components/tabs/Workflow.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/ui.tsx",
+      "file": "src/components/ui.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onRetry",
+      "line": 61,
+      "file": "src/components/ui.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onChange",
+      "line": 69,
+      "file": "src/components/ui.tsx"
+    }
+  ]
+}

@@ -163,7 +163,6 @@ html, body { overflow-x: clip; }
 .dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 13px 0; border-top: 1px solid var(--line); }
 .dl > div:first-child { border-top: 0; }
 @media (min-width: 1024px) { .dl.dl-fill { display: flex; flex-direction: column; } .dl.dl-fill > div { flex: 1 1 0; align-items: center; align-content: center; } }
-.grad-text { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .menu { box-shadow: var(--hi), var(--elev-pop); border: 1px solid var(--line); background: var(--surface); border-radius: 14px; }
 .menu-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border-radius: 9px; font-size: 13px; text-align: left; transition: background-color .12s ease; }
 .menu-item:hover, .menu-item:focus-visible { background: var(--wash); outline-offset: -2px; }
