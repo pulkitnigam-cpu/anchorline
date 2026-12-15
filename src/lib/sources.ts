@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import YAML from "yaml";
-import { q, one } from "./db";
+import { q, one, kvGet, kvSet } from "./db";
 import { getRubrics } from "./rubrics";
 
 export interface SourcesCfg { rss: { id: string; name: string; kind: string; url: string }[]; edgar: { forms: string[]; feed: string }; alpaca_news: { limit: number }; finnhub: { enabled: boolean } }
@@ -30,4 +30,22 @@ export async function trustOf(source: string, kind: string, category?: string | 
 export async function ensureTrustRows() {
   const known = [["Alpaca News", "alpaca_news"], ["SEC EDGAR", "sec_edgar"], ["CNBC", "financial_rss"], ["MarketWatch", "financial_rss"], ["Yahoo Finance", "financial_rss"], ["Federal Reserve", "official_macro"], ["BLS", "official_macro"], ["EIA", "official_macro"], ["Finnhub", "alpaca_news"]];
   for (const [s, k] of known) { const p = priorFor(k); await q("insert into source_trust(source, category, prior, learned) values($1,'*',$2,$2) on conflict do nothing", [s, p]); }
+}
+
+/** Per-source failure tracking (kv). After BACKOFF_AFTER consecutive failures a source is skipped for BACKOFF_MS. */
+export const BACKOFF_AFTER = 3, BACKOFF_MS = 15 * 60e3;
+export interface SourceHealth { fails: number; lastError?: string; lastOkAt?: number; lastFailAt?: number; skipUntil?: number }
+const hk = (id: string) => `ingest:src:${id}`;
+export async function sourceHealth(id: string): Promise<SourceHealth> { return (await kvGet<SourceHealth>(hk(id)).catch(() => null)) ?? { fails: 0 }; }
+export async function sourceInBackoff(id: string, now = Date.now()): Promise<boolean> { const h = await sourceHealth(id); return !!h.skipUntil && h.skipUntil > now; }
+export async function recordSourceOk(id: string, now = Date.now()): Promise<void> { const h = await sourceHealth(id); if (h.fails === 0 && !h.skipUntil) return; await kvSet(hk(id), { fails: 0, lastOkAt: now }).catch(() => {}); }
+export async function recordSourceFail(id: string, error: string, now = Date.now()): Promise<SourceHealth> {
+  const prev = await sourceHealth(id); const fails = prev.fails + 1;
+  const h: SourceHealth = { ...prev, fails, lastError: error.slice(0, 200), lastFailAt: now, skipUntil: fails >= BACKOFF_AFTER ? now + BACKOFF_MS : undefined };
+  await kvSet(hk(id), h).catch(() => {}); return h;
+}
+/** Health of every known source, for status pages (reads kv only). */
+export async function allSourceHealth(): Promise<Record<string, SourceHealth>> {
+  const rows = await q<{ k: string; v: SourceHealth }>("select k, v from kv where k like 'ingest:src:%'").catch(() => []);
+  return Object.fromEntries(rows.map((r) => [r.k.slice("ingest:src:".length), r.v]));
 }
