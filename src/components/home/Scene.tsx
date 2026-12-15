@@ -81,14 +81,37 @@ function Anchor() {
     const fluke = new THREE.ExtrudeGeometry(sh, { depth: 0.16, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.07, bevelSegments: 8, curveSegments: 24 }); fluke.center();
     return { shank: mk([v(0, 1.28), v(0, -1.85)], 0.115, 40), stock: mk([v(-0.82, 0.88), v(0.82, 0.88)], 0.085, 40), arc: mk(arc, 0.11), ring: new THREE.TorusGeometry(0.36, 0.085, 32, 96), cap: new THREE.SphereGeometry(0.115, 32, 32), cap2: new THREE.SphereGeometry(0.09, 32, 32), fluke };
   }, []);
-  useFrame((s) => { if (g.current) { g.current.rotation.y = Math.sin(s.clock.elapsedTime * 0.35) * 0.4 - 0.25; g.current.position.y = Math.sin(s.clock.elapsedTime * 0.6) * 0.07; } });
+  const { pointer } = useThree();
+  const rot = useRef({ y: 0, x: 0 });
+  useFrame((st, dt) => {
+    if (!g.current) return;
+    const h = document.documentElement.scrollHeight - innerHeight; const sc = h > 0 ? scrollY / h : 0;
+    const ty = Math.sin(st.clock.elapsedTime * 0.35) * 0.25 + pointer.x * 0.95 + sc * Math.PI * 3;
+    const tx = -pointer.y * 0.28;
+    rot.current.y += (ty - rot.current.y) * Math.min(1, dt * 3.5); rot.current.x += (tx - rot.current.x) * Math.min(1, dt * 3.5);
+    g.current.rotation.set(rot.current.x, rot.current.y, 0); g.current.position.y = 0.55 + Math.sin(st.clock.elapsedTime * 0.6) * 0.09;
+  });
   const m = <meshPhysicalMaterial color="#f2f6ff" roughness={0.24} metalness={0.92} clearcoat={1} clearcoatRoughness={0.1} envMapIntensity={2.6} />;
-  return (<group ref={g} position={[-1.15, 0.55, 1.2]} scale={0.8}>
+  return (<group ref={g} position={[-1.15, 0.55, 1.2]} scale={1.05}>
     <mesh geometry={parts.shank}>{m}</mesh><mesh geometry={parts.stock}>{m}</mesh><mesh geometry={parts.arc}>{m}</mesh>
     <mesh geometry={parts.ring} position={[0, 1.66, 0]}>{m}</mesh>
     <mesh geometry={parts.cap} position={[0, -1.85, 0]}>{m}</mesh><mesh geometry={parts.cap2} position={[-0.82, 0.88, 0]}>{m}</mesh><mesh geometry={parts.cap2} position={[0.82, 0.88, 0]}>{m}</mesh>
     <mesh geometry={parts.fluke} position={[-1.56, -0.95, 0]} rotation={[0, 0, -0.95]}>{m}</mesh>
     <mesh geometry={parts.fluke} position={[1.56, -0.95, 0]} rotation={[0, 0, 0.95]}>{m}</mesh>
+  </group>);
+}
+
+/** Holographic rings that orbit the anchor and react to the cursor. */
+function Halo() {
+  const a = useRef<THREE.Mesh>(null); const b = useRef<THREE.Mesh>(null); const c = useRef<THREE.Mesh>(null);
+  useFrame((st) => { const t = st.clock.elapsedTime; if (a.current) { a.current.rotation.x = 1.15 + Math.sin(t * 0.4) * 0.2; a.current.rotation.z = t * 0.25; } if (b.current) { b.current.rotation.x = 0.5; b.current.rotation.y = t * 0.3; b.current.rotation.z = -t * 0.18; } if (c.current) { c.current.rotation.x = 1.7; c.current.rotation.z = -t * 0.12; } });
+  const mat = (col: string, o: number) => <meshBasicMaterial color={col} transparent opacity={o} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />;
+  return (<group position={[-1.15, 0.55, 1.2]}>
+    <mesh ref={a}><torusGeometry args={[2.9, 0.012, 8, 220]} />{mat("#2cf0bd", 0.85)}</mesh>
+    <mesh ref={b}><torusGeometry args={[3.5, 0.008, 8, 220]} />{mat("#8fb8ff", 0.6)}</mesh>
+    <mesh ref={c}><torusGeometry args={[4.2, 0.006, 8, 220]} />{mat("#2cf0bd", 0.35)}</mesh>
+    <pointLight position={[0, 0, 2]} intensity={30} distance={10} color="#2cf0bd" />
+    <pointLight position={[-3, 2, -1]} intensity={25} distance={10} color="#7aa8ff" />
   </group>);
 }
 
@@ -140,7 +163,7 @@ export default function Scene({ active, onReady }: { active: boolean; onReady: (
       <Studio />
       <ambientLight intensity={0.25} /><directionalLight position={[4, 8, 6]} intensity={1.1} color="#d9e8ff" /><pointLight position={[-1, 1.5, 4]} intensity={22} distance={12} color="#00b386" />
       <Rig scroll={scroll} grow={grow} wide={wide} />
-      <group rotation={[0, -0.12, 0]}><Candles rows={rows} grow={grow} /><RiseLine curve={curve} grow={grow} /><Anchor /><Dust /></group>
+      <group rotation={[0, -0.12, 0]}><Candles rows={rows} grow={grow} /><RiseLine curve={curve} grow={grow} /><Anchor /><Halo /><Dust /></group>
       <Floor />
     </Canvas>
   );
