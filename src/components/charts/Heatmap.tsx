@@ -10,7 +10,7 @@ export function Heatmap({ tiles, onSelect, selected }: { tiles: SectorTile[]; on
         const a = Math.min(1, Math.abs(t.changePct) / mx) * 0.32 + 0.04; const s = sign(t.changePct);
         return (
           <button key={t.etf} role="listitem" onClick={() => onSelect?.(t.etf)} aria-pressed={selected === t.etf}
-            className={`group relative flex h-[72px] flex-col justify-between p-2.5 text-left transition-[filter] hover:brightness-[0.97] ${selected === t.etf ? "outline outline-2 -outline-offset-2 outline-[var(--focus)]" : ""}`}
+            className={`group relative flex h-[72px] flex-col justify-between p-2.5 text-left press transition-[filter,transform] hover:brightness-[0.97] ${selected === t.etf ? "outline outline-2 -outline-offset-2 outline-[var(--focus)]" : ""}`}
             style={{ background: `color-mix(in srgb, var(--surface) ${100 - a * 100}%, ${s === "down" ? "var(--down)" : s === "up" ? "var(--up)" : "var(--mute)"})` }}>
             <span className="flex items-baseline justify-between gap-2"><span className="truncate text-[12px]">{SHORT[t.sector] ?? t.sector}</span><span className="num text-[10.5px] text-mute">{t.etf}</span></span>
             <span className={`num text-[15px] font-medium ${s}`}>{s === "up" ? "▲ " : s === "down" ? "▼ " : ""}{spct(t.changePct).replace(/^[+-]/, "")}</span>

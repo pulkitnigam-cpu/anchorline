@@ -43,7 +43,7 @@ export function EquityChart({ data, trades = [], onTrade, height = 260, mode = "
           {pts.map((p, i) => (i % Math.ceil(pts.length / 6) === 0 || i === pts.length - 1) && <text key={i} x={g.x(i)} y={H - 4} fontSize={10.5} fill="var(--faint)" textAnchor={i === 0 ? "start" : i === pts.length - 1 ? "end" : "middle"}>{dshort(p.t)}</text>)}
           {markers.map((m) => <circle key={m.t.id} cx={m.cx} cy={m.cy} r={3} fill="var(--surface)" stroke={m.t.pnl >= 0 ? "var(--up)" : "var(--down)"} strokeWidth={1.5} className="cursor-pointer" onClick={() => onTrade?.(m.t.id)}><title>{m.t.ticker} {smoney(m.t.pnl)}</title></circle>)}
           <circle cx={g.x(pts.length - 1)} cy={g.y(pts[pts.length - 1].equity)} r={4} fill={pts[pts.length - 1].equity >= start ? "var(--up)" : "var(--down)"} />
-          {hover != null && <g pointerEvents="none"><line x1={g.x(hover)} x2={g.x(hover)} y1={pad.t} y2={H - pad.b} stroke="var(--faint)" /><circle cx={g.x(hover)} cy={g.y(pts[hover].equity)} r={4} fill="var(--ink)" /></g>}
+          {hover != null && <g pointerEvents="none"><g className="tip" style={{ transform: `translate(${g.x(hover)}px, 0px)` }}><line x1={0} x2={0} y1={pad.t} y2={H - pad.b} stroke="var(--faint)" /></g><g className="tip" style={{ transform: `translate(${g.x(hover)}px, ${g.y(pts[hover].equity)}px)` }}><circle r={4} fill="var(--ink)" /></g></g>}
         </svg>
       )}
       {w > 0 && mode === "pnl" && bars && (
@@ -55,7 +55,7 @@ export function EquityChart({ data, trades = [], onTrade, height = 260, mode = "
       )}
       {hover != null && w > 0 && (mode === "equity" ? g : bars) && (() => {
         const x = mode === "equity" ? g!.x(hover) : bars!.x(hover); const lab = mode === "equity" ? { a: dshort(pts[hover].t), b: money(pts[hover].equity, 0) } : { a: dshort(bars!.d[hover].d + "T12:00:00Z"), b: smoney(bars!.d[hover].pnl) };
-        return <div className="pointer-events-none absolute top-1 rounded-md border border-line bg-surface px-2 py-1 text-[11px] shadow-sm" style={{ left: Math.min(w - 110, Math.max(0, x - 50)) }}><span className="text-mute">{lab.a}</span> <span className="num font-medium">{lab.b}</span></div>;
+        return <div className="tip pointer-events-none absolute left-0 top-1 rounded-md border border-line bg-surface px-2 py-1 text-[11px] shadow-sm" style={{ transform: `translateX(${Math.min(w - 110, Math.max(0, x - 50))}px)` }}><span className="text-mute">{lab.a}</span> <span className="num font-medium">{lab.b}</span></div>;
       })()}
     </div>
   );

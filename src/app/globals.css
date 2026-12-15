@@ -31,7 +31,8 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
 }
 ::selection { background: rgba(0,179,134,.25); }
 .th { font-size: 11px; font-weight: 500; color: var(--mute); letter-spacing: 0.01em; }
-.rowh { transition: background-color .12s ease; } .rowh:hover { background: var(--wash); }
+.rowh { transition: background-color .12s ease, box-shadow .12s ease; } .rowh:hover { background: var(--wash); }
+tr.rowh:hover > td:first-child { box-shadow: inset 2px 0 0 var(--ink); }
 .scroll-x { overflow-x: auto; scrollbar-width: thin; }
 .hidden-sb { scrollbar-width: none; } .hidden-sb::-webkit-scrollbar { display: none; }
 
@@ -59,3 +60,42 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
 .md td, .md th { border-bottom: 1px solid var(--line); padding: 5px 8px; text-align: left; } .md code { font-family: var(--font-mono); font-size: 11.5px; background: var(--wash); padding: 1px 4px; border-radius: 3px; }
 .md ul { padding-left: 18px; list-style: disc; } .md strong { color: var(--ink); font-weight: 600; }
 [data-theme="dark"] .dark-brand { color: #fff; }
+
+/* ---- motion layer ---- */
+button, .press { transition: transform .12s cubic-bezier(.2,.8,.2,1), background-color .15s ease, color .15s ease, border-color .15s ease, opacity .15s ease; }
+button:not(:disabled):active, .press:active { transform: scale(.98); }
+.lift { transition: transform .2s cubic-bezier(.2,.8,.2,1), border-color .2s ease, box-shadow .2s ease; }
+.lift:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--ink) 22%, var(--line)); box-shadow: var(--shadow); }
+.flash-wash { position: absolute; inset: -3px -6px; border-radius: 6px; opacity: 0; pointer-events: none; animation: flash-wash .9s ease-out; z-index: -1; }
+@keyframes flash-wash { 0% { opacity: .22; } 100% { opacity: 0; } }
+/* ticker */
+.marquee-mask { -webkit-mask-image: linear-gradient(90deg, transparent 56px, #000 100px, #000 calc(100% - 48px), transparent 100%); mask-image: linear-gradient(90deg, transparent 56px, #000 100px, #000 calc(100% - 48px), transparent 100%); }
+.marquee-track { will-change: transform; }
+/* news rail new item */
+.news-new { position: relative; }
+.news-new::after { content: ""; position: absolute; inset: 0; background: var(--up-soft); pointer-events: none; animation: news-new 4s ease-out forwards; }
+@keyframes news-new { 0%, 25% { opacity: 1; } 100% { opacity: 0; } }
+/* workflow: travelling dots use transform + opacity only */
+.travel { animation: travel 1.5s cubic-bezier(.45,0,.35,1) forwards; will-change: transform, opacity; }
+@keyframes travel { 0% { opacity: 0; transform: translate(0, 0); } 12% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)); } }
+.glow-in { animation: glow-in .35s ease-out both; }
+@keyframes glow-in { from { opacity: 0; } to { opacity: .35; } }
+.wf-node rect.box { transition: stroke .3s ease, stroke-width .2s ease; }
+.wf-node:hover rect.box { stroke: var(--mute); }
+.wf-node:focus-visible { outline: none; }
+.wf-node:focus-visible rect.box { stroke: var(--focus); stroke-width: 2.4; }
+/* chart tooltip glides between points */
+.tip { transition: transform .09s linear; will-change: transform; }
+/* home role card tilt + glow (vars set from pointer) */
+.tilt { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--ty, 0px)); transition: transform .18s ease-out, border-color .3s ease, background-color .3s ease; will-change: transform; }
+.tilt .glow { opacity: 0; transition: opacity .3s ease; background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(44,240,189,.16), transparent 70%); }
+.tilt:hover .glow { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  button:not(:disabled):active, .press:active { transform: none; }
+  .lift:hover { transform: none; }
+  .tilt { transform: none !important; }
+  .travel { animation: travel-fade 1.5s linear forwards; }
+  @keyframes travel-fade { 0%, 100% { opacity: 0; } 20%, 80% { opacity: 1; } }
+  .tip { transition: none; }
+  .drawer-in { animation: fade-in .2s ease both; }
+}

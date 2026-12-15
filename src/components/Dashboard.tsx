@@ -1,5 +1,7 @@
 "use client";
-import { Suspense } from "react";
+import { Suspense, useEffect, useRef } from "react";
+import { m } from "motion/react";
+import { EASE } from "./motion";
 import { useSearchParams } from "next/navigation";
 import { useTitle } from "@/lib/useTitle";
 import { KARTHIK_TABS, FAMILY_TABS, ANAND_TABS } from "@/lib/nav";
@@ -15,10 +17,10 @@ import { Costs } from "./tabs/Costs";
 
 function Inner({ view }: { view: View }) {
   const sp = useSearchParams(); const allowed: readonly { id: string; label: string }[] = view === "family" ? FAMILY_TABS : view === "anand" ? ANAND_TABS : KARTHIK_TABS;
-  const t = allowed.find((x) => x.id === sp.get("tab")) ?? allowed[0]; useTitle(t.label);
-  return <div key={t.id} className="fade-in">{{
+  const t = allowed.find((x) => x.id === sp.get("tab")) ?? allowed[0]; useTitle(t.label); const prevTab = useRef<string | null>(null); const skipIn = prevTab.current === null; useEffect(() => { prevTab.current = t.id; }, [t.id]);
+  return <m.div key={t.id} initial={skipIn ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22, ease: EASE }}>{{
     overview: <Overview view={view} />, positions: <Positions view={view} />, history: <History view={view} />, news: <News />,
     workflow: <Workflow />, rubrics: <Rubrics />, learning: <Learning />, costs: <Costs />,
-  }[t.id]}</div>;
+  }[t.id]}</m.div>;
 }
 export function Dashboard({ view }: { view: View }) { return <Suspense fallback={null}><Inner view={view} /></Suspense>; }

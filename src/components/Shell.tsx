@@ -1,5 +1,6 @@
 "use client";
 import { Suspense, useEffect, useState, type ReactNode } from "react";
+import { AnimatePresence, LayoutGroup, m } from "motion/react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Brand } from "./Brand";
@@ -15,17 +16,17 @@ import type { DashboardData } from "@/lib/types";
 
 function TopBar({ onPalette }: { onPalette: () => void }) {
   const path = usePathname(); const role = roleFromPath(path); const { data } = usePoll<DashboardData>("/api/dashboard?view=karthik", 30000); const now = useNow(1000); const [theme, setTheme] = useTheme();
-  const m = data?.market; const sys = data?.system; const ok = sys?.status === "RUNNING";
+  const mk = data?.market; const sys = data?.system; const ok = sys?.status === "RUNNING";
   return (
     <div className="flex h-[56px] items-center gap-4 px-4 sm:px-6">
       <Brand />
       <nav aria-label="View" className="ml-3 hidden items-center gap-0.5 rounded-md bg-wash p-[2px] text-[12.5px] sm:flex">
-        {ROLES.map((r) => <Link key={r.id} href={r.href} className={`rounded px-3 py-1 transition-colors ${role === r.id ? "bg-surface font-medium shadow-[0_0_0_1px_var(--line)]" : "text-mute hover:text-ink"}`}>{r.label}</Link>)}
+        <LayoutGroup id="roles">{ROLES.map((r) => <Link key={r.id} href={r.href} className={`relative rounded px-3 py-1 transition-colors ${role === r.id ? "font-medium" : "text-mute hover:text-ink"}`}>{role === r.id && <m.span layoutId="role-pill" transition={{ type: "spring", stiffness: 500, damping: 38 }} className="absolute inset-0 rounded bg-surface shadow-[0_0_0_1px_var(--line)]" />}<span className="relative">{r.label}</span></Link>)}</LayoutGroup>
       </nav>
       <select aria-label="View" value={role} onChange={(e) => { location.href = ROLES.find((r) => r.id === e.target.value)!.href; }} className="ml-auto h-7 rounded-md border border-line bg-surface px-1.5 text-[12px] sm:hidden">{ROLES.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}</select>
       <div className="flex items-center gap-3 text-[12px] sm:ml-auto">
         {data?.demo && <span className="rounded border border-line px-1.5 py-[1px] text-[10.5px] font-medium tracking-wide text-mute" title="Fixtures, not real trades">DEMO DATA</span>}
-        {m && <span className="hidden items-center gap-2 sm:flex"><span className={`h-[7px] w-[7px] rounded-full ${m.isOpen ? "bg-up" : "bg-faint"}`} /><span className="font-medium">{m.isOpen ? "Open" : "Closed"}</span><span className="num text-mute">{m.isOpen ? "closes in " + countdown(m.nextClose, now) : "opens in " + countdown(m.nextOpen, now)}</span></span>}
+        {mk && <span className="hidden items-center gap-2 sm:flex"><span className={`h-[7px] w-[7px] rounded-full ${mk.isOpen ? "bg-up" : "bg-faint"}`} /><span className="font-medium">{mk.isOpen ? "Open" : "Closed"}</span><span className="num text-mute">{mk.isOpen ? "closes in " + countdown(mk.nextClose, now) : "opens in " + countdown(mk.nextOpen, now)}</span></span>}
         {sys && <span className="flex items-center gap-1.5 text-mute" title={`Last heartbeat ${sys.lastHeartbeat ?? "never"}`}><span className={`h-[7px] w-[7px] rounded-full ${ok ? "bg-up breathe" : "bg-down"}`} /><span className="hidden md:inline">System {sys.status.toLowerCase()}</span></span>}
         <button onClick={onPalette} className="hidden h-7 items-center gap-2 rounded-md border border-line px-2 text-mute transition-colors hover:text-ink md:flex" aria-label="Open command palette"><span>Search</span><kbd className="num rounded bg-wash px-1 text-[10px]">⌘K</kbd></button>
         <button onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label="Toggle dark mode" className="grid h-7 w-7 place-items-center rounded-md text-mute hover:bg-wash hover:text-ink">
@@ -47,7 +48,7 @@ function TabsTop() {
   const { tabs, cur, href, standalone } = useTabs(); if (standalone) return null;
   return (
       <nav aria-label="Sections" className="hidden-sb scroll-x hidden h-10 items-end gap-6 border-b border-line px-4 sm:flex sm:px-6">
-        {tabs.map((t) => <Link key={t.id} href={href(t.id)} scroll={false} aria-current={cur === t.id ? "page" : undefined} className={`relative -mb-px whitespace-nowrap border-b-2 pb-2.5 text-[13px] transition-colors ${cur === t.id ? "border-ink font-medium" : "border-transparent text-mute hover:text-ink"}`}>{t.label}</Link>)}
+        <LayoutGroup id="tabs">{tabs.map((t) => <Link key={t.id} href={href(t.id)} scroll={false} aria-current={cur === t.id ? "page" : undefined} className={`relative -mb-px whitespace-nowrap pb-2.5 text-[13px] transition-colors ${cur === t.id ? "font-medium" : "text-mute hover:text-ink"}`}>{t.label}{cur === t.id && <m.span layoutId="tab-underline" transition={{ type: "spring", stiffness: 520, damping: 40 }} className="absolute inset-x-0 bottom-0 h-[2px] bg-ink" />}</Link>)}</LayoutGroup>
       </nav>
   );
 }
@@ -75,7 +76,7 @@ function Inner({ children }: { children: ReactNode }) {
       </div>
       <TickerBar />
       <Palette open={pal} setOpen={setPal} />
-      {id != null && <TradeDrawer id={id} />}
+      <AnimatePresence>{id != null && <TradeDrawer key="drawer" id={id} />}</AnimatePresence>
     </div>
   );
 }

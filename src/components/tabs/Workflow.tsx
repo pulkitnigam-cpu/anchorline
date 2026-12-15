@@ -35,6 +35,8 @@ const INFO: Record<AgentName, { does: string; ins: string; outs: string }> = {
 const GATE_NODE: Record<string, NodeId> = { event: "analyst", sector: "sector", stock: "stock", risk: "risk" };
 const BLUE = "#387ed1";
 type Vis = "idle" | "running" | "done" | "bad" | "past" | "replay";
+/** Straight-line edge ("M x,y H x2" / "M x,y V y2") -> start point and delta, so dots can travel with CSS transforms. */
+function seg(path: string) { const m = /M(-?[\d.]+),(-?[\d.]+)\s*([HV])(-?[\d.]+)/.exec(path); if (!m) return { x: 0, y: 0, dx: 0, dy: 0 }; const x = +m[1], y = +m[2], t = +m[4]; return m[3] === "H" ? { x, y, dx: t - x, dy: 0 } : { x, y, dx: 0, dy: t - y }; }
 interface Dot { key: string; path: string; label?: string; kind: "go" | "bad" }
 
 export function Workflow() {
@@ -120,16 +122,17 @@ export function Workflow() {
               const stroke = v === "running" || v === "replay" ? BLUE : v === "done" || v === "past" ? "var(--up)" : v === "bad" ? "var(--down)" : "var(--line)";
               const bl = v === "running" || v === "replay" ? BLUE : v === "done" ? "#00b386" : v === "bad" ? "#e5484d" : null;
               return (
-                <g key={id} className="cursor-pointer" onClick={() => setSel(cur ? null : id)} tabIndex={0} role="button" aria-label={`${p.name}: ${v}`} onKeyDown={(e) => e.key === "Enter" && setSel(cur ? null : id)}>
-                  {bl && <rect x={p.x - NW / 2} y={p.y - NH / 2} width={NW} height={NH} rx={10} fill={bl} opacity={0.35} filter="url(#glow)" />}
+                <g key={id} className="wf-node cursor-pointer" onClick={() => setSel(cur ? null : id)} tabIndex={0} role="button" aria-label={`${p.name}: ${v}`} onKeyDown={(e) => e.key === "Enter" && setSel(cur ? null : id)}>
+                  {bl && <rect key={bl} className="glow-in" x={p.x - NW / 2} y={p.y - NH / 2} width={NW} height={NH} rx={10} fill={bl} opacity={0.35} filter="url(#glow)" />}
                   {v === "running" && <rect className="pulse-ring" x={p.x - NW / 2} y={p.y - NH / 2} width={NW} height={NH} rx={10} fill="none" stroke={BLUE} strokeWidth={1.5} />}
-                  <rect x={p.x - NW / 2} y={p.y - NH / 2} width={NW} height={NH} rx={10} fill="var(--surface)" stroke={cur ? "var(--ink)" : stroke} strokeWidth={v === "idle" ? 1.2 : 1.8} style={{ transition: "stroke .3s" }} />
+                  <rect className="box" x={p.x - NW / 2} y={p.y - NH / 2} width={NW} height={NH} rx={10} fill="var(--surface)" stroke={cur ? "var(--ink)" : stroke} strokeWidth={cur ? 2 : v === "idle" ? 1.2 : 1.8} />
                   <text x={p.x} y={p.y - 4} textAnchor="middle" fontSize={12.5} fontWeight={600} fill="var(--ink)">{p.name}</text>
                   <text x={p.x} y={p.y + 14} textAnchor="middle" fontSize={11} fill="var(--mute)" className="num">{v === "running" || v === "replay" ? "working" : s ? `${s.processedToday} today` : ""}</text>
                   <text x={p.x} y={p.y + 45} textAnchor="middle" fontSize={11} fill={v === "bad" ? "var(--down)" : "var(--faint)"} className="num">{mode !== "live" ? "" : v === "running" ? "running" : v === "bad" ? (latest.get(id)?.status ?? "blocked") : sec != null ? (sec >= 3600 ? `next in ${Math.round(sec / 3600)}h` : `next in ${mmss(sec)}`) : s?.lastRun ? `last ${ago(s.lastRun, now)}` : "idle"}</text>
                 </g>);
             })}
-            {dots.map((d) => <g key={d.key}><circle r={4.5} fill={d.kind === "bad" ? "var(--down)" : BLUE}><animateMotion dur="1.5s" path={d.path} fill="freeze" /></circle>{d.label && <text fontSize={9.5} fill="var(--mute)" textAnchor="middle" dy={-10}><animateMotion dur="1.5s" path={d.path} fill="freeze" />{d.label}</text>}</g>)}
+            {dots.map((d) => { const { x, y, dx, dy } = seg(d.path); const c = d.kind === "bad" ? "var(--down)" : BLUE;
+              return <g key={d.key} className="travel" style={{ ["--dx" as string]: `${dx}px`, ["--dy" as string]: `${dy}px` }} pointerEvents="none"><circle cx={x} cy={y} r={9} fill={c} opacity={0.22} /><circle cx={x} cy={y} r={4.5} fill={c} />{d.label && <text x={x} y={y - 10} fontSize={9.5} fill="var(--mute)" textAnchor="middle">{d.label}</text>}</g>; })}
           </svg>
         </div>
 

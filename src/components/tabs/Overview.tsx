@@ -1,5 +1,7 @@
 "use client";
 import { useState } from "react";
+import { m } from "motion/react";
+import { CountUp, stagger } from "../motion";
 import { usePoll } from "@/lib/hooks";
 import { EquityChart } from "../charts/EquityChart";
 import { Donut } from "../charts/Donut";
@@ -24,11 +26,11 @@ export function Overview({ view }: { view: View }) {
       <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
         <div>
           <div className="text-[12px] text-mute">{view === "anand" ? "Portfolio value" : "Portfolio value"}</div>
-          <div className="num mt-1.5 text-[clamp(40px,6vw,60px)] font-light leading-none tracking-[-0.03em]">{money(a.equity, 2)}</div>
+          <div className="mt-1.5 text-[clamp(40px,6vw,60px)] font-light leading-none tracking-[-0.03em]"><CountUp id={`equity-${view}`} value={a.equity} format={(v) => money(v, 2)} dur={600} /></div>
         </div>
         <div className="flex gap-10">
-          <div><div className="text-[12px] text-mute">Today</div><div className="mt-1.5 text-[17px]"><Pnl usd={a.dayPnl} dp={0} /> <span className="ml-1 text-[13px]"><Delta v={a.dayPnlPct} /></span></div></div>
-          <div><div className="text-[12px] text-mute">{view === "anand" ? "Total return" : "Since start"}</div><div className="mt-1.5 text-[17px]"><Pnl usd={a.totalPnl} dp={0} /> <span className="ml-1 text-[13px]"><Delta v={a.totalPnlPct} /></span></div></div>
+          <div><div className="text-[12px] text-mute">Today</div><div className="mt-1.5 text-[17px]"><Pnl usd={a.dayPnl} dp={0} count={`day-${view}`} /> <span className="ml-1 text-[13px]"><Delta v={a.dayPnlPct} /></span></div></div>
+          <div><div className="text-[12px] text-mute">{view === "anand" ? "Total return" : "Since start"}</div><div className="mt-1.5 text-[17px]"><Pnl usd={a.totalPnl} dp={0} count={`total-${view}`} /> <span className="ml-1 text-[13px]"><Delta v={a.totalPnlPct} /></span></div></div>
         </div>
       </div>
       {d.quietBanner && view !== "anand" && <p className="border-l-2 border-line pl-4 text-[13px] text-mute">{d.quietBanner}</p>}
@@ -38,16 +40,16 @@ export function Overview({ view }: { view: View }) {
         {mode === "equity" && <p className="mt-1 text-[11.5px] text-faint">Green above the {money(a.startEquity, 0)} starting value, red below. Circles are closed trades.</p>}
       </Section>
 
-      <div className="grid grid-cols-2 gap-x-8 gap-y-8 border-y border-line py-7 lg:grid-cols-4">
+      <m.div variants={stagger(0.06, 0.05)} initial="hidden" animate="show" className="grid grid-cols-2 gap-x-8 gap-y-8 border-y border-line py-7 lg:grid-cols-4">
         <Stat label="Win rate" sub={`${Math.round(((a.winRate ?? 0) / 100) * a.completed)} of ${a.completed} closed`}>{a.winRate == null ? "–" : pct(a.winRate, 0)}</Stat>
-        <Stat label="Completed trades" sub={<div className="mt-1 h-[3px] w-full max-w-[120px] rounded bg-wash"><div className="h-full rounded bg-ink" style={{ width: `${(a.completed / a.target) * 100}%` }} /></div>}>{a.completed}<span className="text-mute"> / {a.target}</span></Stat>
+        <Stat label="Completed trades" sub={<div className="mt-1 h-[3px] w-full max-w-[120px] rounded bg-wash"><div className="h-full rounded bg-ink" style={{ width: `${(a.completed / a.target) * 100}%` }} /></div>}><CountUp id={`done-${view}`} value={a.completed} format={(v) => String(Math.round(v))} /><span className="text-mute"> / {a.target}</span></Stat>
         {view !== "anand" ? <>
           <Stat label="Cash" sub={`${pct(a.grossExposurePct, 0)} invested`}>{pct(a.cashPct, 1)}</Stat>
           <Stat label="Largest position" sub={<div className="relative mt-1 h-[3px] w-full max-w-[120px] rounded bg-wash"><div className="h-full rounded" style={{ width: `${(a.largestPositionPct / cap) * 100}%`, background: a.largestPositionPct > cap * 0.9 ? "var(--down)" : "var(--ink)" }} /></div>}>{pct(a.largestPositionPct, 1)}<span className="text-mute"> / {cap}% cap</span></Stat></>
           : <>
             <Stat label="Best trade" sub={d.bestTrade?.ticker}>{d.bestTrade ? <Pnl usd={d.bestTrade.pnl} /> : "–"}</Stat>
             <Stat label="Worst trade" sub={d.worstTrade?.ticker}>{d.worstTrade ? <Pnl usd={d.worstTrade.pnl} /> : "–"}</Stat></>}
-      </div>
+      </m.div>
 
       {view === "anand" && <p className="max-w-[62ch] text-[15px] leading-[1.7]">{d.statusParagraph}</p>}
 

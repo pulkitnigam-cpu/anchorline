@@ -18,7 +18,7 @@ export function TickerBar() {
   return (
     <div className="marquee fixed inset-x-0 bottom-0 z-30 h-8 overflow-hidden border-t border-line bg-surface/95 backdrop-blur" role="region" aria-label="Latest news">
       <div className="absolute inset-y-0 left-0 z-10 flex items-center bg-surface pl-4 pr-3 text-[11px] font-medium text-mute"><span className="mr-2 h-[6px] w-[6px] rounded-full bg-up breathe" />News</div>
-      <div className="h-full pl-16">
+      <div className="marquee-mask h-full pl-16">
         {items.length === 0 ? <div className="flex h-full items-center px-5 text-[12px] text-faint">Waiting for headlines</div> :
           <div className="marquee-track h-full items-center" style={{ ["--dur" as string]: `${Math.max(60, items.length * 7)}s` }}>{row("a")}{!reduce && row("b")}</div>}
       </div>
