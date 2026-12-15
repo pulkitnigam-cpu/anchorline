@@ -38,16 +38,25 @@ export async function llm(req: LlmRequest): Promise<LlmResult> {
       return { text, tokensIn: 0, tokensOut: 0, costUsd: 0, model: "mock" };
     }
     if (prov === "gemini") {
-      const model = env("GEMINI_MODEL", "gemini-3-flash-preview");
-      const body: Record<string, unknown> = { systemInstruction: { parts: [{ text: req.system }] }, contents: [{ role: "user", parts: [{ text: req.user }] }], generationConfig: { maxOutputTokens: req.maxTokens ?? 1500, temperature: 0.1, thinkingConfig: { thinkingLevel: env("GEMINI_THINKING_LEVEL", "low") }, ...(req.json ? { responseMimeType: "application/json" } : {}) } };
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: "POST", headers: { "x-goog-api-key": env("GEMINI_API_KEY"), "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(60000) });
-      const j: any = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(`Gemini ${r.status}: ${JSON.stringify(j).slice(0, 200)}`);
-      const fin = j.candidates?.[0]?.finishReason; if (fin && fin !== "STOP") throw new Error(`Gemini finishReason=${fin} (output truncated or blocked)`);
-      const tin = j.usageMetadata?.promptTokenCount ?? 0, tout = (j.usageMetadata?.candidatesTokenCount ?? 0) + (j.usageMetadata?.thoughtsTokenCount ?? 0);
-      const cost = await price(model, tin, tout);
-      await record(req.agent, prov, model, tin, tout, cost, true);
-      return { text: (j.candidates?.[0]?.content?.parts ?? []).filter((x: any) => !x.thought).map((x: any) => x.text ?? "").join(""), tokensIn: tin, tokensOut: tout, costUsd: cost, model };
+      // Primary model first; on quota (429) or overload (503) fall back to the next model, so one exhausted free-tier quota does not stop the analyst.
+      const models = [env("GEMINI_MODEL", "gemini-3-flash-preview"), ...env("GEMINI_FALLBACK_MODELS", "gemini-flash-lite-latest").split(",").map((m) => m.trim()).filter(Boolean)].filter((m, i, a) => a.indexOf(m) === i);
+      let lastErr: Error | null = null;
+      // A 503 ("high demand") is usually momentary: give the last model one more try after a short pause.
+      const attempts = [...models, models[models.length - 1]];
+      for (const [i, model] of attempts.entries()) {
+        if (i === models.length) { if (!lastErr?.message.includes("503")) break; await new Promise((res) => setTimeout(res, 2000)); }
+        const body: Record<string, unknown> = { systemInstruction: { parts: [{ text: req.system }] }, contents: [{ role: "user", parts: [{ text: req.user }] }], generationConfig: { maxOutputTokens: req.maxTokens ?? 1500, temperature: 0.1, thinkingConfig: { thinkingLevel: env("GEMINI_THINKING_LEVEL", "low") }, ...(req.json ? { responseMimeType: "application/json" } : {}) } };
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: "POST", headers: { "x-goog-api-key": env("GEMINI_API_KEY"), "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(60000) });
+        const j: any = await r.json().catch(() => ({}));
+        if (r.status === 429 || r.status === 503) { lastErr = new Error(`Gemini ${r.status} on ${model}`); continue; }
+        if (!r.ok) throw new Error(`Gemini ${r.status}: ${JSON.stringify(j).slice(0, 200)}`);
+        const fin = j.candidates?.[0]?.finishReason; if (fin && fin !== "STOP") throw new Error(`Gemini finishReason=${fin} (output truncated or blocked)`);
+        const tin = j.usageMetadata?.promptTokenCount ?? 0, tout = (j.usageMetadata?.candidatesTokenCount ?? 0) + (j.usageMetadata?.thoughtsTokenCount ?? 0);
+        const cost = await price(model, tin, tout);
+        await record(req.agent, prov, model, tin, tout, cost, true);
+        return { text: (j.candidates?.[0]?.content?.parts ?? []).filter((x: any) => !x.thought).map((x: any) => x.text ?? "").join(""), tokensIn: tin, tokensOut: tout, costUsd: cost, model };
+      }
+      throw lastErr ?? new Error("Gemini: no model available");
     }
     if (prov === "openrouter") {
       const model = env("OPENROUTER_MODEL", "google/gemini-3.7-flash");
