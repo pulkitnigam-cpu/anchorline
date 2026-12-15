@@ -1,0 +1,248 @@
+# Single source of truth for thresholds and weights. Mirrors Part 2 of the brief.
+version: 1
+gates:
+  event_min: 60
+  sector_min: 55
+  stock_min: 60
+  trade_entry_default: 65
+  trade_absolute_floor: 55
+  min_source_trust_for_trigger: 0.6
+  sole_trigger_trust_floor: 0.4
+  pace_threshold_step_per_trade_behind: 2
+weights:
+  event:
+    materiality: 0.35
+    surprise: 0.2
+    novelty: 0.2
+    source_trust: 0.15
+    confidence: 0.1
+  sector:
+    news_alignment: 0.4
+    price_confirmation: 0.25
+    relative_strength: 0.2
+    breadth: 0.15
+  stock:
+    exposure: 0.3
+    momentum: 0.2
+    relative_strength: 0.15
+    liquidity: 0.15
+    not_priced_in: 0.1
+    risk_fit: 0.1
+  trade:
+    event: 0.4
+    sector: 0.25
+    stock: 0.35
+novelty_age_minutes:
+  <30: 100
+  30-120: 85
+  120-360: 65
+  360-1440: 40
+  '>1440': 15
+sector_price_confirmation_D_pct:
+- range: <-1.0
+  score: 0
+- range: -1.0..0.25
+  score: 0..30
+- range: 0.25..1.5
+  score: 60..100
+- range: 1.5..3.0
+  score: 70..40
+- range: '>3.0'
+  score: 30
+stock_scoring:
+  exposure:
+    subject: 100
+    over_50pct: 85
+    20_50pct: 65
+    5_20pct: 40
+    under_5pct: 15
+  momentum:
+    above_20dma: 25
+    ret5_max_points: 25
+    ret5_cap_pct: 5
+    ret20_positive: 20
+    vol_ratio_1_5x: 20
+    vol_ratio_1_0x: 10
+    rsi_40_70: 10
+    rsi_over_80_penalty: -30
+  relative_strength:
+    base: 50
+    per_point: 5
+  liquidity:
+    avg_vol_5m: 100
+    avg_vol_2m: 70
+    avg_vol_1m: 40
+    reject_below_vol: 1000000
+    min_price: 5
+  not_priced_in:
+    r_lt_0.25: 100
+    r_0.25_0.5: 75
+    r_0.5_1: 40
+    r_gt_1: 10
+    expected_move_pct_at_100_materiality: 8
+  risk_fit:
+    atr_1_3: 100
+    atr_3_5: 70
+    atr_5_8: 40
+    atr_gt_8: reject
+    earnings_in_window: 0
+sizing:
+  tiers:
+  - min: 65
+    max: 74.99
+    pct: 4
+  - min: 75
+    max: 84.99
+    pct: 6
+  - min: 85
+    max: 100
+    pct: 8
+  hard_cap_per_stock_pct: 10
+  risk_per_trade_pct: 0.5
+  cash_buffer_pct: 5
+  max_sector_pct: 25
+  max_open_positions: 10
+  max_new_money_per_day_pct: 30
+  daily_loss_circuit_breaker_pct: 3
+  new_positions_per_sector_max: 2
+price_plan:
+  entry:
+    limit_live_markup_pct: 0.2
+    limit_max_above_reference_pct: 1.0
+    gap_skip_pct: 3.0
+    gap_half_size_from_pct: 1.5
+    max_spread_pct: 0.3
+    cancel_unfilled_after_min: 15
+    cancel_for_good_after_open_min: 45
+    no_new_entries_last_minutes: 90
+    min_position_usd: 1000
+    whole_shares_only: true
+    order_class: bracket
+    time_in_force: gtc
+  stop:
+    atr_multiple: 1.5
+    min_pct: 1.5
+    max_pct: 4.0
+    type: stop_market
+  target:
+    multiple_by_tier:
+    - min: 65
+      max: 74.99
+      r: 1.5
+    - min: 75
+      max: 84.99
+      r: 2.0
+    - min: 85
+      max: 100
+      r: 2.5
+    cap_pct: 8.0
+    cap_atr_multiple: 4
+    min_reward_to_risk: 1.5
+  manage:
+    breakeven_at_r: 1.0
+    breakeven_offset_pct: 0.1
+    trail_r: 0.5
+    recenter_if_fill_off_pct: 0.2
+    day2_close_min_gain_r: 0.5
+  risk_per_trade_pct_max: 0.5
+short:
+  enabled: true
+  gates:
+    trade_entry_default: 70
+    trade_absolute_floor: 60
+  sizing_tiers:
+  - min: 70
+    max: 79.99
+    pct: 3
+  - min: 80
+    max: 89.99
+    pct: 4
+  - min: 90
+    max: 100
+    pct: 5
+  limits:
+    max_open_shorts: 4
+    max_total_short_pct: 25
+    max_per_short_pct: 5
+    hard_cap_per_stock_pct: 10
+    max_gross_exposure_pct: 95
+    max_sector_gross_pct: 25
+    risk_per_trade_pct_max: 0.4
+  eligibility:
+    require_easy_to_borrow: true
+    min_price: 10
+    min_avg_dollar_volume: 50000000
+    skip_if_down_today_pct: 10
+    skip_if_up_20d_pct: 25
+    atr_max_pct: 6
+    no_earnings_in_window: true
+    no_existing_long_same_stock: true
+  stock_scoring:
+    momentum:
+      below_20dma: 25
+      ret5_max_points: 25
+      ret5_cap_pct: -5
+      ret20_negative: 20
+      vol_ratio_1_5x: 20
+      vol_ratio_1_0x: 10
+      rsi_30_60: 10
+      rsi_under_20_penalty: -30
+    relative_weakness:
+      base: 50
+      per_point: 5
+    risk_fit:
+      atr_1_2.5: 100
+      atr_2.5_4: 70
+      atr_4_6: 40
+      atr_gt_6: reject
+      earnings_in_window: 0
+  price_plan:
+    entry_limit_live_markdown_pct: 0.2
+    entry_limit_max_below_reference_pct: 1.0
+    gap_skip_down_pct: 3.0
+    gap_half_size_from_pct: 1.5
+    stop:
+      atr_multiple: 1.5
+      min_pct: 1.5
+      max_pct: 3.0
+    target:
+      multiple_by_tier:
+      - min: 70
+        max: 79.99
+        r: 1.5
+      - min: 80
+        max: 89.99
+        r: 2.0
+      - min: 90
+        max: 100
+        r: 2.5
+      cap_pct: 8.0
+      cap_atr_multiple: 4
+      min_reward_to_risk: 1.5
+  extra_exits:
+    sector_up_vs_spy_pct: 1.0
+    squeeze_jump_pct: 3.0
+    squeeze_window_min: 30
+    squeeze_volume_multiple: 2.0
+exposure:
+  max_gross_pct: 95
+exits:
+  target_exit_day: 2
+  hard_exit_day: 3
+  day3_start_after_open_min: 15
+  final_sweep_minutes_before_close: 60
+  confirm_flat_minutes_before_close: 30
+learning:
+  eta: 0.15
+  trust_min: 0.2
+  trust_max: 1.0
+  win_threshold_pct: 0.3
+  min_closed_trades_before_override: 3
+  max_drift_before_evidence: 0.1
+source_prior_trust:
+  sec_edgar: 0.9
+  official_macro: 0.9
+  company_ir: 0.8
+  alpaca_news: 0.7
+  financial_rss: 0.65
+  aggregator_social: 0.3

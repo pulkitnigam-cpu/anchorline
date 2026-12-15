@@ -1,0 +1,24 @@
+# Static liquid universe per sector (large caps, ADV > 2M sh, price > $5). ETFs are SIGNALS ONLY and are never traded.
+benchmark: SPY
+index_proxies: [SPY, QQQ, DIA]
+sectors:
+  Technology:               { etf: XLK,  stocks: [AAPL, MSFT, NVDA, AVGO, ORCL, CRM, AMD, ADBE, CSCO, INTC, QCOM, TXN, NOW, MU, AMAT, IBM, PANW, ANET, INTU, LRCX] }
+  Financials:               { etf: XLF,  stocks: [JPM, BAC, WFC, GS, MS, C, SCHW, BLK, AXP, USB, PNC, COF, TFC, SPGI, CB, MMC, PGR, V, MA, BK] }
+  Health Care:              { etf: XLV,  stocks: [LLY, UNH, JNJ, ABBV, MRK, TMO, ABT, PFE, DHR, AMGN, ISRG, BMY, GILD, VRTX, REGN, MDT, CVS, CI, ELV, ZTS] }
+  Energy:                   { etf: XLE,  stocks: [XOM, CVX, COP, EOG, SLB, MPC, PSX, VLO, OXY, WMB, KMI, HES, HAL, DVN, BKR, FANG, OKE, CTRA, APA, EQT] }
+  Consumer Discretionary:   { etf: XLY,  stocks: [AMZN, TSLA, HD, MCD, NKE, LOW, SBUX, BKNG, TJX, GM, F, ABNB, CMG, MAR, ORLY, ROST, DHI, LEN, YUM, DAL] }
+  Consumer Staples:         { etf: XLP,  stocks: [PG, KO, PEP, COST, WMT, PM, MO, MDLZ, CL, TGT, KMB, GIS, KR, STZ, SYY, HSY, KHC, ADM, EL, CAG] }
+  Industrials:              { etf: XLI,  stocks: [GE, CAT, RTX, HON, UNP, BA, DE, LMT, UPS, ETN, ADP, WM, FDX, NOC, GD, CSX, NSC, EMR, ITW, PH] }
+  Materials:                { etf: XLB,  stocks: [LIN, SHW, FCX, ECL, APD, NEM, DOW, DD, NUE, CTVA, MLM, VMC, PPG, ALB, STLD, CF, MOS, IP, LYB, CLF] }
+  Utilities:                { etf: XLU,  stocks: [NEE, SO, DUK, CEG, AEP, D, SRE, EXC, XEL, PEG, ED, WEC, ES, EIX, DTE, AEE, ETR, FE, PPL, CNP] }
+  Real Estate:              { etf: XLRE, stocks: [PLD, AMT, EQIX, WELL, SPG, PSA, O, CCI, DLR, CBRE, VICI, AVB, EQR, EXR, SBAC, WY, IRM, ARE, VTR, INVH] }
+  Communication Services:   { etf: XLC,  stocks: [GOOGL, META, NFLX, DIS, CMCSA, T, VZ, TMUS, EA, CHTR, WBD, TTWO, LYV, OMC, IPG, PARA, FOX, MTCH, NWSA, LUMN] }
+# Macro -> sector starting guide (rubrics 2.4); the analyst may override with a written reason.
+macro_map:
+  rates_up:   { plus: [Financials], minus: ["Real Estate", Utilities, Technology] }
+  rates_down: { plus: ["Real Estate", Utilities, Technology, "Consumer Discretionary"], minus: [Financials] }
+  oil_up:     { plus: [Energy], minus: ["Consumer Discretionary", Industrials] }
+  oil_down:   { plus: ["Consumer Discretionary", Industrials], minus: [Energy] }
+  strong_data: { plus: ["Consumer Discretionary", Financials], minus: [] }
+  weak_data:  { plus: ["Consumer Staples", Utilities, "Health Care"], minus: ["Consumer Discretionary", Industrials, Financials] }
+  tariffs:    { plus: [], minus: [Industrials, Materials, Technology] }

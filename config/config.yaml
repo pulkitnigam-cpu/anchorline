@@ -1,0 +1,20 @@
+# Runtime configuration (non-secret). Email-driven changes (whitelisted keys only) are layered on top via config_history.
+pilot_start: null        # optional ISO date; null = trade every US trading day until switched off
+pilot_end: null          # optional ISO date
+timezone: America/New_York
+shorting_enabled: true
+paper_start_equity: 100000
+max_position_pct: 10        # H5 hard cap (absolute, long or short). Email may only LOWER this.
+max_hold_days: 3            # H4. Email may only LOWER this.
+allowed_sectors: []         # empty = all 11
+banned_sectors: []
+banned_tickers: []
+min_trade_score: null       # null = use rubrics.yaml; email may raise it, never below the floor
+risk_per_trade_pct: 0.5
+report_time_offset: -60     # minutes relative to the US open
+max_open_positions: 10
+cash_buffer_pct: 5
+target_completed_trades: 20
+family_share_pct: 7.142857  # representative family: 1/14 pro-rata
+hosting_cost_per_day_usd: 0.08
+llm_price_per_mtok: { input: 0.30, output: 2.50 }   # used to estimate cost when the provider does not report it
