@@ -12,7 +12,7 @@ import { SECTORS } from "../config";
 
 const Exposure = z.enum(["subject", "over_50pct", "20_50pct", "5_20pct", "under_5pct"]);
 const Out = z.object({
-  id: z.number(), scope: z.enum(["MACRO", "SECTOR", "COMPANY"]), direction: z.enum(["POSITIVE", "NEGATIVE", "NEUTRAL"]),
+  id: z.coerce.number(), scope: z.enum(["MACRO", "SECTOR", "COMPANY"]), direction: z.enum(["POSITIVE", "NEGATIVE", "NEUTRAL"]),
   sectors: z.array(z.object({ sector: z.string(), impact: z.number().min(-1).max(1) })).default([]),
   tickers: z.array(z.object({ ticker: z.string(), exposure: Exposure.default("subject"), named: z.boolean().default(true), reason: z.string().default("") })).default([]),
   materiality: z.number().min(0).max(100), surprise: z.number().min(0).max(100), confidence: z.number().min(0).max(100),
@@ -51,7 +51,7 @@ export async function runAnalyst(maxItems = 20) {
       const user = batch.map((r: any) => `<item id="${r.id}" source="${r.source}" published="${new Date(r.published_at).toISOString()}" tickers="${(r.tickers ?? []).join(",")}">\n${r.headline}\n${(r.summary ?? "").slice(0, 300)}\n</item>`).join("\n");
       let results: Analysis[] = [];
       try {
-        const res = await llm({ agent: "analyst", system: SYSTEM, user, json: true, maxTokens: 2500, mock: () => JSON.stringify({ results: batch.map((r: any) => mockAnalyze({ id: Number(r.id), headline: r.headline, tickers: r.tickers ?? [] })) }) });
+        const res = await llm({ agent: "analyst", system: SYSTEM, user, json: true, maxTokens: 6000, mock: () => JSON.stringify({ results: batch.map((r: any) => mockAnalyze({ id: Number(r.id), headline: r.headline, tickers: r.tickers ?? [] })) }) });
         const j = parseJson<{ results: unknown[] }>(res.text);
         results = (j?.results ?? []).map((x) => Out.safeParse(x)).filter((p) => p.success).map((p) => (p as any).data);
       } catch (e) { await log("analyst", "error", `LLM failed: ${(e as Error).message}`); continue; } // never trade on missing data; items stay unanalysed and are retried

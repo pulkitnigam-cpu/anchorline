@@ -1,4 +1,5 @@
 import { neon } from "@neondatabase/serverless";
+import { createHash } from "node:crypto";
 import { SCHEMA } from "./schema";
 
 type Row = Record<string, any>;
@@ -25,7 +26,13 @@ async function open(): Promise<Driver> {
 /** Run a parameterised query; the schema is created on first use. */
 export async function q<T = Row>(text: string, params: unknown[] = []): Promise<T[]> {
   if (!driver) driver = await open();
-  if (!ready) ready = (async () => { for (const stmt of SCHEMA.split(/;\s*\n/).map((s) => s.trim()).filter(Boolean)) await driver!.query(stmt); })();
+  if (!ready) ready = (async () => {
+    // Fast path for serverless cold starts: skip ~28 DDL round trips when the stored schema hash matches.
+    const hash = createHash("sha1").update(SCHEMA).digest("hex");
+    try { const r = await driver!.query("select v from kv where k='_schema'"); if (r[0]?.v === hash) return; } catch { /* kv missing: fresh database */ }
+    for (const stmt of SCHEMA.split(/;\s*\n/).map((s) => s.trim()).filter(Boolean)) await driver!.query(stmt);
+    await driver!.query("insert into kv(k,v) values('_schema',$1::jsonb) on conflict (k) do update set v=excluded.v", [JSON.stringify(hash)]);
+  })();
   await ready;
   return (await driver.query(text, params)) as T[];
 }

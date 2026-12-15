@@ -39,10 +39,11 @@ export async function llm(req: LlmRequest): Promise<LlmResult> {
     }
     if (prov === "gemini") {
       const model = env("GEMINI_MODEL", "gemini-3-flash-preview");
-      const body: Record<string, unknown> = { systemInstruction: { parts: [{ text: req.system }] }, contents: [{ role: "user", parts: [{ text: req.user }] }], generationConfig: { maxOutputTokens: req.maxTokens ?? 1500, temperature: 0.1, ...(req.json ? { responseMimeType: "application/json" } : {}) } };
+      const body: Record<string, unknown> = { systemInstruction: { parts: [{ text: req.system }] }, contents: [{ role: "user", parts: [{ text: req.user }] }], generationConfig: { maxOutputTokens: req.maxTokens ?? 1500, temperature: 0.1, thinkingConfig: { thinkingLevel: env("GEMINI_THINKING_LEVEL", "low") }, ...(req.json ? { responseMimeType: "application/json" } : {}) } };
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: "POST", headers: { "x-goog-api-key": env("GEMINI_API_KEY"), "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(60000) });
       const j: any = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(`Gemini ${r.status}: ${JSON.stringify(j).slice(0, 200)}`);
+      const fin = j.candidates?.[0]?.finishReason; if (fin && fin !== "STOP") throw new Error(`Gemini finishReason=${fin} (output truncated or blocked)`);
       const tin = j.usageMetadata?.promptTokenCount ?? 0, tout = (j.usageMetadata?.candidatesTokenCount ?? 0) + (j.usageMetadata?.thoughtsTokenCount ?? 0);
       const cost = await price(model, tin, tout);
       await record(req.agent, prov, model, tin, tout, cost, true);
