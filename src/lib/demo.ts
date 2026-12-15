@@ -59,7 +59,6 @@ const SPECS: Spec[] = [
   ["CAT", "Caterpillar Inc", "Industrials", "LONG", 3, 2, 391.5, 1.6, "target", "Caterpillar backlog rises on infrastructure orders", "Company IR", 72, "Orders are the leading indicator for earnings. Caterpillar is the primary beneficiary."],
   ["AAPL", "Apple Inc", "Technology", "LONG", 2, 2, 233.9, 1.3, "target", "Apple supplier signals strong holiday build orders", "Reuters RSS", 69, "Supply-chain data points to strong demand. Move was modest but reached the first target."],
   ["DIS", "Walt Disney", "Communication Services", "SHORT", 2, 1, 112.1, 0.7, "target", "Disney warns on parks attendance in new filing", "SEC EDGAR", 68, "Filed risk language on attendance. Stock had not priced it in."],
-  ["XLE-LINK", "Valero Energy", "Energy", "LONG", 2, 2, 141.6, -0.8, "no_follow_through", "Refining margins climb on cold-weather demand", "Alpaca News", 63, "Margin news helps refiners. No follow-through by day two so we closed."],
   // open
   ["AVGO", "Broadcom Inc", "Technology", "LONG", 1, null, 182.6, 1.9, null, "Broadcom wins custom chip order from a major cloud provider", "Company IR", 80, "A named customer win, directly accretive to Broadcom. Technology sector confirms with a strong relative move."],
   ["UNH", "UnitedHealth Group", "Health Care", "SHORT", 1, null, 521.4, 0.8, null, "UnitedHealth faces new federal probe on billing practices", "Reuters RSS", 72, "A probe is a clear negative and the stock had barely moved. We took a small short."],

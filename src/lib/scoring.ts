@@ -1,5 +1,5 @@
 // Pure scoring + price-plan maths. EVERY number is read from config/rubrics.yaml via getRubrics(); nothing is hard-coded here.
-import { getRubrics, tierFor, type Rubrics } from "./rubrics";
+import { getRubrics, type Rubrics, type Tier } from "./rubrics";
 import type { Direction, Side } from "./types";
 
 const clip = (x: number, lo = 0, hi = 100) => Math.min(hi, Math.max(lo, x));
@@ -112,8 +112,14 @@ export function entryThreshold(side: Side, behindBy: number, cfgMin: number | nu
   if (cfgMin != null) t = Math.max(t, cfgMin);
   return { threshold: t, floor };
 }
+/** Tier lookup. A score between the absolute floor and the lowest tier (only reachable when the pace rule has lowered the entry bar) uses the LOWEST tier — never a larger one. Below the floor: nothing. */
+function tierOrLowest<T extends { min: number }>(tiers: T[], score: number, floor: number): T | null {
+  const hit = tiers.find((t) => score >= t.min && score <= (t as any).max); if (hit) return hit;
+  const lowest = [...tiers].sort((a, b) => a.min - b.min)[0]; return score >= floor && score < lowest.min ? lowest : null;
+}
 export function sizePct(side: Side, score: number, r: Rubrics = getRubrics()): number {
-  const t = tierFor(side === "SHORT" ? r.short.sizing_tiers : r.sizing.tiers, score); return t?.pct ?? 0;
+  const g = side === "SHORT" ? r.short.gates : r.gates;
+  return tierOrLowest<Tier>(side === "SHORT" ? r.short.sizing_tiers : r.sizing.tiers, score, g.trade_absolute_floor)?.pct ?? 0;
 }
 
 // ---------- Price plan ----------
@@ -129,7 +135,7 @@ export function pricePlan(i: PlanInput, r: Rubrics = getRubrics()): PlanResult {
   const st = pp.stop; const stopPct = clip(st.atr_multiple * i.atrPct, st.min_pct, st.max_pct);
   const stop = round2(short ? entry * (1 + stopPct / 100) : entry * (1 - stopPct / 100));
   const R = round2(Math.abs(stop - entry));
-  const tier = tierFor(pp.target.multiple_by_tier, i.score); if (!tier) return { ok: false, reason: `trade score ${i.score} below the lowest target tier` };
+  const tier = tierOrLowest<Tier>(pp.target.multiple_by_tier, i.score, (short ? r.short.gates : r.gates).trade_absolute_floor); if (!tier) return { ok: false, reason: `trade score ${i.score} below the lowest target tier` };
   const rawPct = (tier.r! * R / entry) * 100;
   const targetPct = Math.min(rawPct, pp.target.cap_pct, pp.target.cap_atr_multiple * i.atrPct);
   const target = round2(short ? entry * (1 - targetPct / 100) : entry * (1 + targetPct / 100));

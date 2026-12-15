@@ -8,7 +8,7 @@ export interface Config {
   pilot_start: string | null; pilot_end: string | null; timezone: string; shorting_enabled: boolean; paper_start_equity: number;
   max_position_pct: number; max_hold_days: number; allowed_sectors: string[]; banned_sectors: string[]; banned_tickers: string[];
   min_trade_score: number | null; risk_per_trade_pct: number; report_time_offset: number; max_open_positions: number; cash_buffer_pct: number;
-  target_completed_trades: number; family_share_pct: number; hosting_cost_per_day_usd: number; llm_price_per_mtok: { input: number; output: number }; iex_volume_scale: number;
+  target_completed_trades: number; family_share_pct: number; hosting_cost_per_day_usd: number; llm_price_per_mtok: { input: number; output: number }; iex_volume_scale: number; pace_horizon_days: number;
 }
 export const SECTORS = ["Technology", "Financials", "Health Care", "Energy", "Consumer Discretionary", "Consumer Staples", "Industrials", "Materials", "Utilities", "Real Estate", "Communication Services"] as const;
 

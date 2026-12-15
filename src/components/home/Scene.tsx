@@ -1,0 +1,121 @@
+"use client";
+import { useEffect, useMemo, useRef } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import * as THREE from "three";
+
+function rng(seed: number) { let s = seed; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+const N = 56;
+interface Candle { x: number; o: number; c: number; h: number; l: number; z: number; row: number }
+
+function useSeries() {
+  return useMemo(() => {
+    const rows: Candle[][] = []; const closes: THREE.Vector3[] = [];
+    [0, 1, 2].forEach((row) => {
+      const r = rng(11 + row * 7); let p = -2.9; const arr: Candle[] = [];
+      for (let i = 0; i < N; i++) {
+        const o = p; const drift = 0.11 * (row === 0 ? 1 : 0.8); const c = o + drift + (r() - 0.47) * 0.5; const h = Math.max(o, c) + r() * 0.26; const l = Math.min(o, c) - r() * 0.26; p = c;
+        const z = row === 0 ? 0 : row === 1 ? -3.4 : -7; arr.push({ x: -3.4 + i * 0.13 + (row ? row * 0.06 : 0), o, c, h, l, z, row });
+        if (row === 0) closes.push(new THREE.Vector3(-3.4 + i * 0.13, c, 0));
+      }
+      rows.push(arr);
+    });
+    // smooth the luminous line
+    const curve = new THREE.CatmullRomCurve3(closes.filter((_, i) => i % 3 === 0), false, "catmullrom", 0.5);
+    return { rows, curve };
+  }, []);
+}
+
+function Candles({ rows, grow }: { rows: Candle[][]; grow: React.MutableRefObject<number> }) {
+  const body = useRef<THREE.InstancedMesh>(null); const wick = useRef<THREE.InstancedMesh>(null); const all = useMemo(() => rows.flat(), [rows]);
+  const tmp = useMemo(() => new THREE.Object3D(), []); const col = useMemo(() => new THREE.Color(), []);
+  const done = useRef(false);
+  useEffect(() => {
+    if (!body.current || !wick.current) return;
+    all.forEach((c, i) => {
+      const up = c.c >= c.o; const row = c.row;
+      col.set(row === 0 ? (up ? "#13b98d" : "#e5484d") : row === 1 ? (up ? "#4f86c0" : "#7a5a74") : "#35608f").multiplyScalar(row === 0 ? 1 : 0.9); body.current!.setColorAt(i, col); wick.current!.setColorAt(i, col.clone().multiplyScalar(0.8));
+    });
+    body.current.instanceColor!.needsUpdate = true; wick.current.instanceColor!.needsUpdate = true;
+  }, [all, col]);
+  useFrame((state) => {
+    if (!body.current || !wick.current) return; const t = grow.current; if (done.current && t >= 1) return;
+    all.forEach((c, i) => {
+      const k = Math.min(1, Math.max(0, t * 1.6 - (i % N) / N * 0.6)); const e = 1 - Math.pow(1 - k, 3);
+      const bh = Math.max(0.05, Math.abs(c.c - c.o)) * e; const by = (c.o + c.c) / 2;
+      tmp.position.set(c.x, by * (0.4 + 0.6 * e) - 0.3 * (1 - e), c.z); tmp.scale.set(0.085, bh, 0.085); tmp.updateMatrix(); body.current!.setMatrixAt(i, tmp.matrix);
+      const wh = (c.h - c.l) * e; tmp.position.set(c.x, (c.h + c.l) / 2 * (0.4 + 0.6 * e) - 0.3 * (1 - e), c.z); tmp.scale.set(0.016, Math.max(0.02, wh), 0.016); tmp.updateMatrix(); wick.current!.setMatrixAt(i, tmp.matrix);
+    });
+    body.current.instanceMatrix.needsUpdate = true; wick.current.instanceMatrix.needsUpdate = true; if (t >= 1) done.current = true; void state;
+  });
+  return (<>
+    <instancedMesh ref={body} args={[undefined, undefined, all.length]} frustumCulled={false}><boxGeometry /><meshStandardMaterial roughness={0.45} metalness={0.1} transparent opacity={0.92} /></instancedMesh>
+    <instancedMesh ref={wick} args={[undefined, undefined, all.length]} frustumCulled={false}><boxGeometry /><meshStandardMaterial roughness={0.6} transparent opacity={0.7} /></instancedMesh>
+  </>);
+}
+
+function RiseLine({ curve, grow }: { curve: THREE.CatmullRomCurve3; grow: React.MutableRefObject<number> }) {
+  const geos = useMemo(() => [0.022, 0.06, 0.15].map((r) => new THREE.TubeGeometry(curve, 260, r, 10, false)), [curve]);
+  const mats = useRef<THREE.Mesh[]>([]); const head = useRef<THREE.Mesh>(null);
+  useFrame(() => {
+    const p = Math.min(1, Math.max(0, (grow.current - 0.15) / 0.85)); const e = 1 - Math.pow(1 - p, 3);
+    geos.forEach((g) => { const total = g.index!.count; g.setDrawRange(0, Math.floor((total * e) / 3) * 3); });
+    if (head.current) { const pt = curve.getPoint(Math.min(0.999, e)); head.current.position.copy(pt); head.current.visible = e > 0.01; }
+  });
+  return (<group position={[0, 0, 0.1]}>
+    <mesh geometry={geos[0]} ref={(m) => { if (m) mats.current[0] = m; }} frustumCulled={false}><meshBasicMaterial color="#2cf0bd" toneMapped={false} /></mesh>
+    <mesh geometry={geos[1]} frustumCulled={false}><meshBasicMaterial color="#00b386" transparent opacity={0.18} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} /></mesh>
+    <mesh geometry={geos[2]} frustumCulled={false}><meshBasicMaterial color="#00b386" transparent opacity={0.07} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} /></mesh>
+    <mesh ref={head}><sphereGeometry args={[0.07, 16, 16]} /><meshBasicMaterial color="#b9ffe9" toneMapped={false} /></mesh>
+  </group>);
+}
+
+function Anchor() {
+  const g = useRef<THREE.Group>(null);
+  const parts = useMemo(() => {
+    const mk = (pts: THREE.Vector3[], r = 0.07) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.5), 48, r, 10, false);
+    const v = (x: number, y: number) => new THREE.Vector3(x, y, 0);
+    const arc: THREE.Vector3[] = []; for (let i = 0; i <= 24; i++) { const a = Math.PI * (0.06 + 0.88 * (i / 24)); arc.push(v(-Math.cos(a) * 1.5, -1.5 - Math.sin(a) * 1.1 + 1.1 * 0.0)); }
+    return { shank: mk([v(0, 1.35), v(0, -2.35)]), stock: mk([v(-0.7, 0.95), v(0.7, 0.95)]), arc: mk(arc), l: mk([v(-1.5, -1.5), v(-1.78, -1.12), v(-1.2, -1.25)], 0.07), r: mk([v(1.5, -1.5), v(1.78, -1.12), v(1.2, -1.25)], 0.07),
+      ring: new THREE.TorusGeometry(0.34, 0.07, 12, 40) };
+  }, []);
+  useFrame((s) => { if (g.current) { g.current.rotation.y = Math.sin(s.clock.elapsedTime * 0.35) * 0.45 - 0.3; g.current.position.y = -1.2 + Math.sin(s.clock.elapsedTime * 0.6) * 0.08; } });
+  const m = <meshStandardMaterial color="#f4f8ff" roughness={0.25} metalness={0.4} emissive="#9db8dc" emissiveIntensity={0.18} />;
+  return (<group ref={g} position={[-4.3, -1.2, 0.8]} scale={0.62}>
+    <mesh geometry={parts.shank}>{m}</mesh><mesh geometry={parts.stock}>{m}</mesh><mesh geometry={parts.arc}>{m}</mesh><mesh geometry={parts.l}>{m}</mesh><mesh geometry={parts.r}>{m}</mesh>
+    <mesh geometry={parts.ring} position={[0, 1.72, 0]}>{m}</mesh>
+  </group>);
+}
+
+function Dust() {
+  const pts = useMemo(() => { const r = rng(5); const a = new Float32Array(260 * 3); for (let i = 0; i < 260; i++) { a[i * 3] = -10 + r() * 24; a[i * 3 + 1] = -4 + r() * 14; a[i * 3 + 2] = -9 + r() * 14; } return a; }, []);
+  const ref = useRef<THREE.Points>(null); useFrame((s) => { if (ref.current) ref.current.rotation.y = s.clock.elapsedTime * 0.01; });
+  return <points ref={ref}><bufferGeometry><bufferAttribute attach="attributes-position" args={[pts, 3]} /></bufferGeometry><pointsMaterial size={0.035} color="#8fb0d9" transparent opacity={0.45} sizeAttenuation depthWrite={false} /></points>;
+}
+
+function Rig({ scroll, grow, wide }: { scroll: React.MutableRefObject<number>; grow: React.MutableRefObject<number>; wide: boolean }) {
+  const { camera, pointer, clock } = useThree();
+  const path = useMemo(() => new THREE.CatmullRomCurve3([new THREE.Vector3(-3.1, 0.7, 12.5), new THREE.Vector3(-6.9, -0.7, 7), new THREE.Vector3(0.5, 3.4, 10), new THREE.Vector3(5.2, 5.2, 7)]), []);
+  const look = useMemo(() => new THREE.CatmullRomCurve3([new THREE.Vector3(wide ? -3.1 : 0, 0.7, 0), new THREE.Vector3(-6.9, -1.0, 0), new THREE.Vector3(0.5, 2.4, 0), new THREE.Vector3(5.2, 3.6, -1)]), [wide]);
+  const cur = useRef(new THREE.Vector3()); const tgt = useRef(new THREE.Vector3(0, 0, 0)); const sm = useRef(0);
+  useFrame((_, dt) => {
+    grow.current = Math.min(1, grow.current + dt / 3.2);
+    sm.current += (scroll.current - sm.current) * Math.min(1, dt * 3.2);
+    const p = Math.min(1, Math.max(0, sm.current)); const pos = path.getPoint(p); const lk = look.getPoint(p);
+    pos.x += pointer.x * 0.7; pos.y += pointer.y * 0.4 + Math.sin(clock.elapsedTime * 0.3) * 0.05; camera.position.lerp(pos, Math.min(1, dt * 4)); cur.current.lerp(lk, Math.min(1, dt * 4)); tgt.current.copy(cur.current); camera.lookAt(tgt.current);
+  });
+  return null;
+}
+
+export default function Scene({ active, onReady }: { active: boolean; onReady: () => void }) {
+  const { rows, curve } = useSeries(); const grow = useRef(0); const scroll = useRef(0); const wide = typeof window !== "undefined" && window.innerWidth > 900;
+  useEffect(() => { const f = () => { const h = document.documentElement.scrollHeight - innerHeight; scroll.current = h > 0 ? scrollY / h : 0; }; f(); addEventListener("scroll", f, { passive: true }); addEventListener("resize", f); return () => { removeEventListener("scroll", f); removeEventListener("resize", f); }; }, []);
+  return (
+    <Canvas dpr={[1, 1.75]} frameloop={active ? "always" : "never"} camera={{ position: [-3.1, 0.7, 12.5], fov: 38, near: 0.1, far: 60 }} gl={{ antialias: true, powerPreference: "high-performance", alpha: true }} onCreated={() => onReady()} style={{ position: "absolute", inset: 0 }}>
+      <fog attach="fog" args={["#0a1626", 9, 26]} />
+      <ambientLight intensity={0.55} /><directionalLight position={[4, 8, 6]} intensity={1.4} color="#d9e8ff" /><pointLight position={[2, 2, 3]} intensity={18} distance={12} color="#00b386" />
+      <Rig scroll={scroll} grow={grow} wide={wide} />
+      <group rotation={[0, -0.12, 0]}><Candles rows={rows} grow={grow} /><RiseLine curve={curve} grow={grow} /><Anchor /><Dust /></group>
+      <gridHelper args={[60, 60, "#1a3a5f", "#10263f"]} position={[0, -3.6, -6]} />
+    </Canvas>
+  );
+}

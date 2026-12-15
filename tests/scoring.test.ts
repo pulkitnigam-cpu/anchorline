@@ -31,7 +31,7 @@ describe("gates & bands", () => {
     expect(entryThreshold("LONG", 0, null).threshold).toBe(65); expect(entryThreshold("LONG", 3, null).threshold).toBe(59); expect(entryThreshold("LONG", 50, null).threshold).toBe(55);
     expect(entryThreshold("SHORT", 50, null).threshold).toBe(60); expect(entryThreshold("LONG", 0, 70).threshold).toBe(70);
   });
-  it("size tiers", () => { expect(sizePct("LONG", 70)).toBe(4); expect(sizePct("LONG", 80)).toBe(6); expect(sizePct("LONG", 90)).toBe(8); expect(sizePct("LONG", 60)).toBe(0); expect(sizePct("SHORT", 75)).toBe(3); expect(sizePct("SHORT", 95)).toBe(5); });
+  it("size tiers", () => { expect(sizePct("LONG", 70)).toBe(4); expect(sizePct("LONG", 80)).toBe(6); expect(sizePct("LONG", 90)).toBe(8); expect(sizePct("LONG", 60)).toBe(4); expect(sizePct("LONG", 54)).toBe(0); expect(sizePct("SHORT", 62)).toBe(3); expect(sizePct("SHORT", 59)).toBe(0); expect(sizePct("SHORT", 75)).toBe(3); expect(sizePct("SHORT", 95)).toBe(5); });
   it("gap rules: skip >3%, half size 1.5-3%", () => {
     expect(pricePlan({ side: "LONG", live: 51, p0: 50, prevClose: 49, atrPct: 2, score: 80, equity: 100000 }).ok).toBe(false);
     const h = pricePlan({ side: "LONG", live: 50, p0: 50, prevClose: 49, atrPct: 2, score: 80, equity: 100000 }); expect(h.ok && h.plan.halfSize).toBe(true);
