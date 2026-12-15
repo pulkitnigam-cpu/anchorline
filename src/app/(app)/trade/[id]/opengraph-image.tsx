@@ -14,7 +14,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ fontSize: 30, color: "#9db0c8" }}>{t ? `${t.side === "LONG" ? "Long" : "Short"} · ${t.sector}` : "Trade"}</div>
-          <div style={{ display: "flex", alignItems: "baseline", marginTop: 8 }}><div style={{ fontSize: 120, fontWeight: 700 }}>{t?.ticker ?? "Trade"}</div>{t && <div style={{ fontSize: 56, marginLeft: 36, color: up ? "#00B386" : "#e5484d" }}>{(up ? "▲ " : "▼ ") + Math.abs(t.pnlPct).toFixed(2)}%</div>}</div>
+          <div style={{ display: "flex", alignItems: "baseline", marginTop: 8 }}><div style={{ fontSize: 120, fontWeight: 700 }}>{t?.ticker ?? "Trade"}</div>{t && <div style={{ fontSize: 56, marginLeft: 36, color: up ? "#00B386" : "#e5484d" }}>{`${up ? "▲ " : "▼ "}${Math.abs(t.pnlPct).toFixed(2)}%`}</div>}</div>
           <div style={{ fontSize: 30, marginTop: 14, color: "#d6e0ee", maxWidth: 1000 }}>{t?.headline ?? ""}</div>
         </div>
         <div style={{ fontSize: 22, color: "#7c90ab" }}>Pilot portfolio · paper trading only</div>
