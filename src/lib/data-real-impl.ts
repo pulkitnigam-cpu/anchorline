@@ -1,4 +1,5 @@
 // Real read-side for the dashboard: Neon (what the agents recorded) + Alpaca (account/positions/prices). Cached so pages still render if Alpaca is slow.
+import { estimateCosts } from "./costs-estimate";
 import fs from "node:fs";
 import path from "node:path";
 import { alpaca, mid } from "./alpaca";
@@ -181,7 +182,8 @@ export const getCosts: T.DataApi["getCosts"] = async () => {
   const hb = await q<any>("select agent, at from heartbeats"); const ch = await q<any>("select at, key, old_value, new_value, source from config_history order by id desc limit 30");
   const ein = await q<any>("select received_at at, from_addr, subject, action from emails_in order by id desc limit 15"), eout = await q<any>("select sent_at at, to_addr, subject, status from emails_out order by id desc limit 15");
   const size = await q<any>("select pg_database_size(current_database()) s").catch(() => [{ s: null }]);
-  return { days, cumulativeUsd: total, costPerTrade: done ? total / done : null, apiErrors: errs, heartbeats: AGENTS.map((a) => ({ agent: a, at: hb.find((h) => h.agent === a)?.at ? iso(hb.find((h) => h.agent === a)!.at) : null })), configHistory: ch.map((c) => ({ at: iso(c.at), key: c.key, from: c.old_value, to: c.new_value, source: c.source })), emails: [...ein.map((e) => ({ dir: "in" as const, at: iso(e.at), party: e.from_addr, subject: e.subject, status: e.action })), ...eout.map((e) => ({ dir: "out" as const, at: iso(e.at), party: e.to_addr, subject: e.subject, status: e.status }))].sort((a, b) => +new Date(b.at) - +new Date(a.at)), db: { sizeMb: size[0]?.s ? Math.round(Number(size[0].s) / 1048576) : null, limitMb: 512 } };
+  const estimate = estimateCosts({ priceIn: cfg.llm_price_per_mtok.input, priceOut: cfg.llm_price_per_mtok.output, hostingPerDay: cfg.hosting_cost_per_day_usd, pilotDays: cfg.pace_horizon_days, targetTrades: cfg.target_completed_trades, model: process.env.GEMINI_MODEL || "gemini-3-flash-preview" });
+  return { estimate, days, cumulativeUsd: total, costPerTrade: done ? total / done : null, apiErrors: errs, heartbeats: AGENTS.map((a) => ({ agent: a, at: hb.find((h) => h.agent === a)?.at ? iso(hb.find((h) => h.agent === a)!.at) : null })), configHistory: ch.map((c) => ({ at: iso(c.at), key: c.key, from: c.old_value, to: c.new_value, source: c.source })), emails: [...ein.map((e) => ({ dir: "in" as const, at: iso(e.at), party: e.from_addr, subject: e.subject, status: e.action })), ...eout.map((e) => ({ dir: "out" as const, at: iso(e.at), party: e.to_addr, subject: e.subject, status: e.status }))].sort((a, b) => +new Date(b.at) - +new Date(a.at)), db: { sizeMb: size[0]?.s ? Math.round(Number(size[0].s) / 1048576) : null, limitMb: 512 } };
 };
 export const getLearning: T.DataApi["getLearning"] = async () => {
   const rows = await q<any>("select * from source_trust order by source, category"); const ups = await q<any>("select source, category, after, at, note from trust_updates order by id");

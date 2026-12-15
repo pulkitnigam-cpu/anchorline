@@ -77,7 +77,14 @@ export interface AgentEvent {
   itemId: string | null; summary: string | null; handoff?: { to: AgentName; label: string } | null;
 }
 export interface AgentStat { agent: AgentName; status: AgentStatus; processedToday: number; lastRun: string | null; nextRunInSec: number | null; lastSummary: string | null }
+export interface CostEstimate {
+  model: string; pilotDays: number; targetTrades: number; priceIn: number; priceOut: number;
+  units: { label: string; usd: number; basis: "measured" | "assumed" }[];
+  scenarios: { label: string; headlinesPerDay: number; llmUsd: number; hostingUsd: number; totalUsd: number; perTradeUsd: number; perDayUsd: number }[];
+  notes: string[];
+}
 export interface CostsData {
+  estimate?: CostEstimate;
   days: { date: string; llmUsd: number; hostingUsd: number; totalUsd: number; tokensIn: number; tokensOut: number; calls: number }[];
   cumulativeUsd: number; costPerTrade: number | null; apiErrors: number;
   heartbeats: { agent: AgentName; at: string | null }[];
