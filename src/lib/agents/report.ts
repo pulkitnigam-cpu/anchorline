@@ -14,7 +14,7 @@ export async function runReport(force = false) {
   const due = new Date(sess.openAt.getTime() + cfg.report_time_offset * 60000);
   if (!force && sess.now < due) return { sent: false, note: "not yet due" };
   if (!force && sess.closeAt && sess.now > sess.closeAt) return { sent: false, note: "after close" };
-  const already = await q("select 1 from emails_out where kind='daily' and report_date=$1 and status in ('sent','not_configured') limit 1", [sess.today]);
+  const already = await q("select 1 from emails_out where kind='daily' and report_date=$1 and (status='sent' or (status='not_configured' and sent_at > now() - interval '1 hour')) limit 1", [sess.today]);
   if (already.length && !force) return { sent: false, note: "already sent today" };
   const failedToday = await q<{ n: string }>("select count(*) n from emails_out where kind='daily' and report_date=$1 and status='failed'", [sess.today]);
   if (!force && Number(failedToday[0].n) >= 6) return { sent: false, note: "retry limit reached" };

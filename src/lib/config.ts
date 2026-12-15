@@ -34,7 +34,7 @@ export async function getConfig(): Promise<Config> {
   return { ...base, ...ov };
 }
 export async function applyChange(key: string, raw: unknown, source: string, emailId: number | null, note = ""): Promise<{ ok: boolean; why?: string }> {
-  const v = WHITELIST[key]; if (!v) return { ok: false, why: `"${key}" is not a changeable setting` };
+  const v = Object.hasOwn(WHITELIST, key) ? WHITELIST[key] : undefined; if (!v) return { ok: false, why: `"${key}" is not a changeable setting` };
   const cur = await getConfig();
   const r = v(raw, cur); if (!r.ok) return { ok: false, why: r.why };
   const ov = (await kvGet<Record<string, unknown>>("config_overrides")) ?? {};
