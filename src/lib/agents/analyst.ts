@@ -28,7 +28,13 @@ tickers [{ticker, exposure (subject|over_50pct|20_50pct|5_20pct|under_5pct = sha
 materiality 0-100 (>=80: earnings beat/miss with guidance change, M&A, FDA decision, major contract, regulatory ruling, big macro surprise; 50-79: top-bank upgrade/downgrade, notable product/partnership; <50 routine),
 surprise 0-100 vs expectations, confidence 0-100 (high only with clear numeric facts from a trusted source), horizon_ok (plausibly plays out within 1-3 trading days),
 earnings_is_the_news (true if the item IS an earnings release), category (earnings|guidance|mna|regulatory|analyst|product|macro|legal|other), one_line_reason, summary (your own words, max 30 words, never copy the article).
-Mixed/unclear => direction NEUTRAL. Routine or rumour => low materiality.`;
+Mixed/unclear => direction NEUTRAL. Routine or rumour => low materiality.
+Calibration rules (apply them strictly):
+- named=true ONLY if the ticker symbol or the company's name literally appears in the headline/summary text. The tickers="..." attribute on an item is metadata from the feed, NOT text: a company that is only in that attribute, or that you inferred, must have named=false. Never attach a ticker that is not clearly the subject, a counterparty or an explicitly affected peer; if the headline names no company, leave tickers empty (sector/macro scope) unless the impact on a specific company is obvious, and then use named=false.
+- Analyst price-target changes and rating reiterations/maintains are routine: materiality 20-40, surprise <= 20, category "analyst", and direction NEUTRAL when the target moves < 10% or the rating is unchanged. Use 50-79 only for a real rating change (upgrade/downgrade) by a top bank, or a target change > 15%. Never above 70 for an analyst action alone.
+- Dividend declarations, inducement grants, insider sales/filings, conference or webcast announcements, and appointments of non-CEO/CFO staff are materiality <= 25 and direction NEUTRAL unless a number clearly surprises.
+- Macro news (Fed, rates, inflation, jobs, oil, tariffs): scope MACRO, tickers empty, and fill sectors with the affected sectors and signed impact (e.g. oil up => Energy +, Consumer Discretionary -; rates up => Financials +, Real Estate -, Utilities -). Do not invent single-stock tickers for macro items.
+- Keep category consistent: an earnings release => earnings (earnings_is_the_news true); a forward outlook change => guidance; deal/merger/buyout => mna; FDA/regulator/court ruling => regulatory or legal; price targets/ratings => analyst.`;
 
 /** Offline heuristic used ONLY with LLM_PROVIDER=mock (local development). */
 export function mockAnalyze(it: { id: number; headline: string; tickers: string[] }): Analysis {
