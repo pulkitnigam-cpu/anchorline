@@ -30,7 +30,7 @@ const get = async (url: string, init: RequestInit = {}) => {
   }
   const files = execSync("git ls-files", { encoding: "utf8" }).split("\n").filter(Boolean);
   add(".env not tracked", files.some((f) => /^\.env(\..*)?$/.test(f) && f !== ".env.example") ? "FAIL" : "PASS", "only .env.example may be committed");
-  const secrets = ["ALPACA_API_SECRET_KEY", "ALPACA_API_KEY_ID", "SMTP_PASS", "IMAP_PASS", "OPENROUTER_API_KEY", "ANTHROPIC_API_KEY", "FINNHUB_API_KEY", "CRON_SECRET", "DATABASE_URL"]
+  const secrets = ["ALPACA_API_SECRET_KEY", "ALPACA_API_KEY_ID", "SMTP_PASS", "IMAP_PASS", "GEMINI_API_KEY", "OPENROUTER_API_KEY", "ANTHROPIC_API_KEY", "FINNHUB_API_KEY", "CRON_SECRET", "DATABASE_URL"]
     .map((k) => process.env[k])
     .filter((v): v is string => !!v && v.length > 8);
   const pats = [/PK[A-Z0-9]{18,}/, /sk-[A-Za-z0-9_-]{24,}/, /postgres(ql)?:\/\/[^\s"']+:[^\s"']+@/, /-----BEGIN [A-Z ]*PRIVATE KEY-----/];

@@ -1,15 +1,16 @@
-// ONE provider-agnostic LLM module. LLM_PROVIDER = openrouter | anthropic | mock.  Logs tokens + cost for every call (daily_costs, llm_calls).
+// ONE provider-agnostic LLM module. LLM_PROVIDER = gemini | openrouter | anthropic | mock.  Logs tokens + cost for every call (daily_costs, llm_calls).
 // In production a missing/failed provider means the agents must NOT trade (llmReady() gates analysis) and the report says "AI provider not configured".
 import { env, isProd, redact } from "./env";
 import { q } from "./db";
 import { getConfig } from "./config";
 import { etDate } from "./time";
 
-export type Provider = "openrouter" | "anthropic" | "mock";
-export const provider = (): Provider => (["openrouter", "anthropic", "mock"].includes(env("LLM_PROVIDER")) ? (env("LLM_PROVIDER") as Provider) : "mock");
+export type Provider = "gemini" | "openrouter" | "anthropic" | "mock";
+export const provider = (): Provider => (["gemini", "openrouter", "anthropic", "mock"].includes(env("LLM_PROVIDER")) ? (env("LLM_PROVIDER") as Provider) : "mock");
 export function llmConfigured(): { ok: boolean; provider: Provider; reason?: string } {
   const p = provider();
   if (p === "mock") return isProd() ? { ok: false, provider: p, reason: "AI provider not configured (mock is local development only)" } : { ok: true, provider: p };
+  if (p === "gemini") return env("GEMINI_API_KEY") ? { ok: true, provider: p } : { ok: false, provider: p, reason: "AI provider not configured (GEMINI_API_KEY missing)" };
   if (p === "openrouter") return env("OPENROUTER_API_KEY") ? { ok: true, provider: p } : { ok: false, provider: p, reason: "AI provider not configured (OPENROUTER_API_KEY missing)" };
   return env("ANTHROPIC_API_KEY") ? { ok: true, provider: p } : { ok: false, provider: p, reason: "AI provider not configured (ANTHROPIC_API_KEY missing)" };
 }
@@ -35,6 +36,17 @@ export async function llm(req: LlmRequest): Promise<LlmResult> {
       const text = req.mock ? req.mock(req) : "{}";
       await record(req.agent, "mock", "mock", 0, 0, 0, true);
       return { text, tokensIn: 0, tokensOut: 0, costUsd: 0, model: "mock" };
+    }
+    if (prov === "gemini") {
+      const model = env("GEMINI_MODEL", "gemini-3-flash-preview");
+      const body: Record<string, unknown> = { systemInstruction: { parts: [{ text: req.system }] }, contents: [{ role: "user", parts: [{ text: req.user }] }], generationConfig: { maxOutputTokens: req.maxTokens ?? 1500, temperature: 0.1, ...(req.json ? { responseMimeType: "application/json" } : {}) } };
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: "POST", headers: { "x-goog-api-key": env("GEMINI_API_KEY"), "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(60000) });
+      const j: any = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(`Gemini ${r.status}: ${JSON.stringify(j).slice(0, 200)}`);
+      const tin = j.usageMetadata?.promptTokenCount ?? 0, tout = (j.usageMetadata?.candidatesTokenCount ?? 0) + (j.usageMetadata?.thoughtsTokenCount ?? 0);
+      const cost = await price(model, tin, tout);
+      await record(req.agent, prov, model, tin, tout, cost, true);
+      return { text: (j.candidates?.[0]?.content?.parts ?? []).filter((x: any) => !x.thought).map((x: any) => x.text ?? "").join(""), tokensIn: tin, tokensOut: tout, costUsd: cost, model };
     }
     if (prov === "openrouter") {
       const model = env("OPENROUTER_MODEL", "google/gemini-3.7-flash");

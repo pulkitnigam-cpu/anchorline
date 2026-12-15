@@ -19,7 +19,7 @@ export function assertPaperOnly(e: NodeJS.ProcessEnv = process.env): void {
 /** H17: scrub any known secret value from a string before it is logged or returned. */
 export function redact(s: string): string {
   let out = s;
-  for (const k of ["ALPACA_API_SECRET_KEY", "ALPACA_API_KEY_ID", "SMTP_PASS", "IMAP_PASS", "OPENROUTER_API_KEY", "ANTHROPIC_API_KEY", "FINNHUB_API_KEY", "FINNHUB_SANDBOX_KEY", "CRON_SECRET", "DATABASE_URL", "MARKETAUX_API_TOKEN", "ALPHAVANTAGE_API_KEY"]) {
+  for (const k of ["ALPACA_API_SECRET_KEY", "ALPACA_API_KEY_ID", "SMTP_PASS", "IMAP_PASS", "GEMINI_API_KEY", "OPENROUTER_API_KEY", "ANTHROPIC_API_KEY", "FINNHUB_API_KEY", "FINNHUB_SANDBOX_KEY", "CRON_SECRET", "DATABASE_URL", "MARKETAUX_API_TOKEN", "ALPHAVANTAGE_API_KEY"]) {
     const v = process.env[k]; if (v && v.length > 5) out = out.split(v).join("***");
   }
   return out;
