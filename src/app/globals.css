@@ -17,8 +17,9 @@
   --elev-1: 0 1px 2px rgba(11,27,46,.05), 0 0 0 1px rgba(11,37,69,.02);
   --elev-2: 0 1px 2px rgba(11,27,46,.05), 0 10px 28px -14px rgba(11,27,46,.20);
   --elev-pop: 0 2px 4px rgba(11,27,46,.06), 0 18px 40px -12px rgba(11,27,46,.28);
-  --head-h: 100px; --grid-line: rgba(11,37,69,.045);
+  --head-h: 100px; --mask-on: #000; --shadow-hdr: 0 10px 24px -18px rgba(11,27,46,.35); --mono-ring: rgba(11,37,69,.06); --grid-line: rgba(11,37,69,.045);
   --wash-top: radial-gradient(760px 340px at 12% -6%, rgba(14,138,134,.10), transparent 70%), radial-gradient(720px 320px at 88% -8%, rgba(11,37,69,.08), transparent 70%);
+  --ramp-0: #0b2545; --ramp-1: #17436f; --ramp-2: #0e6b80; --ramp-3: #0e8a86; --ramp-4: #4fb3ad; --ramp-5: #8fd0ca; --ramp-6: #c4e6e2;
   --tint-0: #e8eef7; --tint-0-ink: #0b2545; --tint-1: #dff3f1; --tint-1-ink: #0a5e5b; --tint-2: #eaedf2; --tint-2-ink: #33445a; --tint-3: #e3ecf8; --tint-3-ink: #234f86;
 }
 [data-theme="dark"] {
@@ -30,6 +31,7 @@
   --hi: inset 0 1px 0 rgba(255,255,255,.04); --elev-1: 0 1px 2px rgba(0,0,0,.4); --elev-2: 0 1px 2px rgba(0,0,0,.4), 0 14px 30px -14px rgba(0,0,0,.6);
   --elev-pop: 0 2px 4px rgba(0,0,0,.4), 0 20px 44px -12px rgba(0,0,0,.7); --grid-line: rgba(160,190,230,.05);
   --wash-top: radial-gradient(760px 340px at 12% -6%, rgba(20,163,157,.14), transparent 70%), radial-gradient(720px 320px at 88% -8%, rgba(56,126,209,.12), transparent 70%);
+  --ramp-0: #3f78c4; --ramp-1: #2f8fb0; --ramp-2: #14a39d; --ramp-3: #4fc3bb; --ramp-4: #7ad3cc; --ramp-5: #a5e0db; --ramp-6: #cdeeeb;
   --tint-0: #16233a; --tint-0-ink: #a9c4ea; --tint-1: #10302f; --tint-1-ink: #5fd6cf; --tint-2: #1a2434; --tint-2-ink: #aebbd0; --tint-3: #14253d; --tint-3-ink: #8fb8ee;
   color-scheme: dark;
 }
@@ -126,13 +128,13 @@ button:not(:disabled):active, .press:active { transform: scale(.98); }
 html, body { overflow-x: clip; }
 .app-bg { position: relative; isolation: isolate; }
 .app-bg::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 520px; z-index: -1; pointer-events: none; background: var(--wash-top); }
-.app-bg::after { content: ""; position: absolute; inset: 0 0 auto 0; height: 420px; z-index: -1; pointer-events: none; background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px); background-size: 36px 36px; -webkit-mask-image: linear-gradient(180deg, #000, transparent); mask-image: linear-gradient(180deg, #000, transparent); }
+.app-bg::after { content: ""; position: absolute; inset: 0 0 auto 0; height: 420px; z-index: -1; pointer-events: none; background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px); background-size: 36px 36px; -webkit-mask-image: linear-gradient(180deg, var(--mask-on), transparent); mask-image: linear-gradient(180deg, var(--mask-on), transparent); }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-2); box-shadow: var(--hi), var(--elev-1); }
 .card-lift { transition: border-color .2s ease, box-shadow .2s ease, transform .2s var(--ease-out); }
 .card-lift:hover { border-color: color-mix(in srgb, var(--ink) 18%, var(--line)); box-shadow: var(--hi), var(--elev-2); transform: translateY(-1px); }
 .card-hero { position: relative; overflow: hidden; background: linear-gradient(180deg, color-mix(in srgb, var(--teal) 5%, var(--surface)) 0%, var(--surface) 46%); box-shadow: var(--hi), var(--elev-2); }
 .hdr { background: color-mix(in srgb, var(--paper) 78%, transparent); -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid transparent; transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease; }
-.hdr[data-scrolled="true"] { border-bottom-color: var(--line); box-shadow: 0 10px 24px -18px rgba(11,27,46,.35); background: color-mix(in srgb, var(--paper) 88%, transparent); }
+.hdr[data-scrolled="true"] { border-bottom-color: var(--line); box-shadow: var(--shadow-hdr); background: color-mix(in srgb, var(--paper) 88%, transparent); }
 .seg { background: var(--wash); box-shadow: inset 0 0 0 1px var(--line); }
 .pillbtn { background: var(--surface); border: 1px solid var(--line); box-shadow: var(--hi), var(--elev-1); border-radius: 999px; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--hi), var(--elev-1); font-size: 12.5px; font-weight: 500; transition: border-color .15s ease, background-color .15s ease, transform .12s var(--ease-out); }
@@ -144,11 +146,10 @@ html, body { overflow-x: clip; }
 .pill.up { background: var(--up-soft); } .pill.down { background: var(--down-soft); } .pill.flat { background: var(--wash); }
 .tbl { border-collapse: separate; border-spacing: 0; }
 .tbl thead th { background: color-mix(in srgb, var(--wash) 70%, var(--surface)); border-bottom: 1px solid var(--line); }
-@media (min-width: 1024px) { .tbl thead th { position: sticky; top: var(--head-h); z-index: 2; } .tbl-wrap { overflow: visible !important; } }
 .tbl tbody td { border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
 .tbl tbody tr:last-child td { border-bottom: 0; }
 .tbl tbody tr.rowh:hover > td:first-child { box-shadow: inset 2px 0 0 var(--teal); }
-.mono { display: inline-grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 9px; font-size: 10.5px; font-weight: 600; letter-spacing: .01em; box-shadow: inset 0 0 0 1px rgba(11,37,69,.06); }
+.mono { display: inline-grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 9px; font-size: 10.5px; font-weight: 600; letter-spacing: .01em; box-shadow: inset 0 0 0 1px var(--mono-ring); }
 .mono-0 { background: var(--tint-0); color: var(--tint-0-ink); } .mono-1 { background: var(--tint-1); color: var(--tint-1-ink); } .mono-2 { background: var(--tint-2); color: var(--tint-2-ink); } .mono-3 { background: var(--tint-3); color: var(--tint-3-ink); }
 .dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 13px 0; border-top: 1px solid var(--line); }
 .dl > div:first-child { border-top: 0; }

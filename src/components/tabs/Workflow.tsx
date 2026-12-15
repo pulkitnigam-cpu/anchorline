@@ -93,24 +93,24 @@ export function Workflow() {
   const caption = mode === "replay" && detail ? (step < 0 ? "Ready to replay" : `${steps[step].step} · ${dtime(steps[step].at)}${steps[step].note ? " · " + steps[step].note : ""}`) : mode === "blocked" && blockedRow ? `${blockedRow.headline} was stopped at ${blockedRow.gate === "risk" ? "the Risk Officer" : "the " + blockedRow.gate + " gate"}: ${blockedRow.reason}` : null;
   const selEvents = sel ? events.filter((e) => e.agent === sel && e.summary).slice(-20).reverse() : [];
 
-  if (!wf && !events.length) return <Skeleton className="h-96 w-full" />;
+  if (!wf && !events.length) return <Skeleton className="h-96 w-full !rounded-[var(--r-2)]" />;
   return (
-    <div className="space-y-10">
+    <div className="space-y-7">
       <header className="flex flex-wrap items-end justify-between gap-4">
-        <div><h1 className="text-[28px] font-semibold tracking-tight">Workflow</h1><p className="mt-1.5 max-w-[60ch] text-[13px] text-mute">Ten agents hand work to each other. This diagram moves only when a real event arrives.</p></div>
+        <div><h1 className="text-[28px] font-semibold tracking-[-0.02em]">Workflow</h1><p className="mt-1.5 max-w-[60ch] text-[13px] text-mute">Ten agents hand work to each other. This diagram moves only when a real event arrives.</p></div>
         <div className="flex items-center gap-4"><span className="flex items-center gap-1.5 text-[12px] text-mute"><span className={`h-[6px] w-[6px] rounded-full ${live ? "bg-up breathe" : "bg-down"}`} />{live ? "Live, updating every 2.5 s" : "Reconnecting"}</span>
           <Seg value={mode} onChange={(m) => { setMode(m); setStep(-1); setPlaying(false); }} options={[{ v: "live", label: "Live" }, { v: "replay", label: "Replay a trade" }, { v: "blocked", label: "Why was this blocked?" }]} /></div>
       </header>
 
       {mode !== "live" && <div className="fade-in flex flex-wrap items-center gap-3 text-[13px]">
-        {mode === "replay" && <><select aria-label="Trade to replay" value={tradeId ?? ""} onChange={(e) => setTradeId(e.target.value ? Number(e.target.value) : null)} className="h-8 rounded-md border border-line bg-surface px-2 text-[12.5px]"><option value="">Choose a trade</option>{(trades ?? []).map((t) => <option key={t.id} value={t.id}>{t.ticker} {t.side === "SHORT" ? "short " : ""}· {t.headline.slice(0, 52)}</option>)}</select>
-          {detail && <><button className="h-8 rounded-md border border-line px-3 text-[12.5px] hover:bg-wash" onClick={() => { if (step >= steps.length - 1) setStep(-1); setPlaying(!playing); }}>{playing ? "Pause" : step >= steps.length - 1 ? "Replay" : "Play"}</button><button className="h-8 rounded-md border border-line px-3 text-[12.5px] hover:bg-wash" onClick={() => { setPlaying(false); setStep((s) => Math.min(steps.length - 1, s + 1)); }}>Next step</button></>}</>}
-        {mode === "blocked" && <select aria-label="Skipped idea" value={skipId ?? ""} onChange={(e) => setSkipId(e.target.value ? Number(e.target.value) : null)} className="h-8 max-w-full rounded-md border border-line bg-surface px-2 text-[12.5px]"><option value="">Choose a skipped idea</option>{(skipped ?? []).map((s) => <option key={s.id} value={s.id}>{s.headline.slice(0, 70)}</option>)}</select>}
+        {mode === "replay" && <><select aria-label="Trade to replay" value={tradeId ?? ""} onChange={(e) => setTradeId(e.target.value ? Number(e.target.value) : null)} className="field"><option value="">Choose a trade</option>{(trades ?? []).map((t) => <option key={t.id} value={t.id}>{t.ticker} {t.side === "SHORT" ? "short " : ""}· {t.headline.slice(0, 52)}</option>)}</select>
+          {detail && <><button className="btn" onClick={() => { if (step >= steps.length - 1) setStep(-1); setPlaying(!playing); }}>{playing ? "Pause" : step >= steps.length - 1 ? "Replay" : "Play"}</button><button className="btn" onClick={() => { setPlaying(false); setStep((s) => Math.min(steps.length - 1, s + 1)); }}>Next step</button></>}</>}
+        {mode === "blocked" && <select aria-label="Skipped idea" value={skipId ?? ""} onChange={(e) => setSkipId(e.target.value ? Number(e.target.value) : null)} className="field max-w-full"><option value="">Choose a skipped idea</option>{(skipped ?? []).map((s) => <option key={s.id} value={s.id}>{s.headline.slice(0, 70)}</option>)}</select>}
         {caption && <span className="text-mute">{caption}</span>}
       </div>}
 
       <div className="space-y-10">
-        <div className="scroll-x rounded-xl border border-line bg-surface">
+        <div className="card scroll-x bg-[radial-gradient(circle_at_1px_1px,var(--grid-line)_1px,transparent_0)] [background-size:22px_22px]">
           <svg viewBox="0 0 1180 350" className="block min-w-[760px] w-full" role="img" aria-label="Agent pipeline">
             <defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" /></filter>
               <marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="var(--faint)" /></marker></defs>
@@ -136,7 +136,7 @@ export function Workflow() {
           </svg>
         </div>
 
-        <div className="grid gap-12 md:grid-cols-[320px_1fr]"><aside className="min-h-[200px]">
+        <div className="grid gap-6 md:grid-cols-[340px_1fr]"><aside className="card min-h-[200px] p-5">
           {sel ? (
             <div className="fade-in"><div className="flex items-center justify-between"><h2 className="text-[15px] font-semibold">{POS[sel].name}</h2><button className="text-[12px] text-mute hover:text-ink" onClick={() => setSel(null)}>Close</button></div>
               <p className="mt-2 text-[13px] leading-relaxed text-mute">{INFO[sel].does}</p>
@@ -145,14 +145,14 @@ export function Workflow() {
               <div className="mt-5"><div className="mb-1 text-[12px] text-faint">Last {selEvents.length} events</div><ul className="max-h-[260px] divide-y divide-line overflow-auto border-y border-line">{selEvents.map((e) => <li key={e.id} className="py-2 text-[12px]"><div className="flex justify-between text-faint"><Chip tone={e.status === "done" ? "up" : e.status === "blocked" || e.status === "failed" ? "down" : "blue"}>{e.status}</Chip><span className="num">{ago(e.endedAt ?? e.startedAt, now)}</span></div><div className="mt-1 text-mute">{e.summary}</div></li>)}{selEvents.length === 0 && <li className="py-3 text-mute">No events yet.</li>}</ul></div>
             </div>
           ) : (
-            <div><h2 className="text-[13px] font-medium">Today's funnel</h2>
+            <div><h2 className="text-[13.5px] font-semibold">Today's funnel</h2>
               {wf && <ul className="mt-4 space-y-3">{([["News items", wf.funnel.news], ["Events", wf.funnel.events], ["Sector checks", wf.funnel.sectorChecks], ["Stock picks", wf.funnel.stockPicks], ["Trades", wf.funnel.trades]] as [string, number][]).map(([k, v]) => <li key={k}><div className="flex justify-between text-[12.5px]"><span className="text-mute">{k}</span><span className="num font-medium">{v}</span></div><div className="mt-1 h-[3px] rounded bg-wash"><div className="h-full rounded bg-ink" style={{ width: `${Math.max(3, (v / wf.funnel.news) * 100)}%` }} /></div></li>)}</ul>}
               <p className="mt-6 text-[12px] text-faint">Click any agent for what it does and its recent events.</p></div>
           )}
         </aside>
-      {wf && <section className="grid content-start gap-10 lg:grid-cols-2">
-        <div><h2 className="text-[13px] font-medium">How it works</h2><p className="mt-3 max-w-[56ch] text-[13px] leading-[1.7] text-mute">News comes in on the left. Each agent either passes an idea on or stops it, and every stop has a recorded reason. Only ideas that clear the event, sector, stock and risk gates reach the Executor, which places a paper order with a stop and target already attached.</p></div>
-        <div><h2 className="text-[13px] font-medium">Schedule</h2><ul className="mt-3 divide-y divide-line border-y border-line">{wf.schedule.map((s) => <li key={s.label} className="flex justify-between gap-4 py-2 text-[13px]"><span className="text-mute">{s.label}</span><span className="num">{s.at ? dtime(s.at) : "continuous"}</span></li>)}</ul></div>
+      {wf && <section className="grid gap-6 lg:grid-cols-2">
+        <div className="card p-5"><h2 className="text-[13.5px] font-semibold">How it works</h2><p className="mt-3 max-w-[56ch] text-[13px] leading-[1.7] text-mute">News comes in on the left. Each agent either passes an idea on or stops it, and every stop has a recorded reason. Only ideas that clear the event, sector, stock and risk gates reach the Executor, which places a paper order with a stop and target already attached.</p></div>
+        <div className="card p-5"><h2 className="text-[13.5px] font-semibold">Schedule</h2><ul className="mt-3 divide-y divide-line">{wf.schedule.map((s) => <li key={s.label} className="flex justify-between gap-4 py-2 text-[13px]"><span className="text-mute">{s.label}</span><span className="num">{s.at ? dtime(s.at) : "continuous"}</span></li>)}</ul></div>
       </section>}
       </div>
       </div>

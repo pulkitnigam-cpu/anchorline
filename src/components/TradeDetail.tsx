@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePoll } from "@/lib/hooks";
 import { CandleChart } from "./charts/CandleChart";
 import { Item, Stagger } from "./motion";
-import { Bar, Chip, DirChip, ErrorNote, Pnl, Seg, Skeleton } from "./ui";
+import { Bar, Chip, DirChip, ErrorNote, Monogram, Pnl, Seg, Skeleton } from "./ui";
 import { ago, dtime, money, pct, spct, titleCase } from "@/lib/fmt";
 import type { ChartData, RubricsView, TradeDetail as TD } from "@/lib/types";
 
@@ -40,12 +40,12 @@ export function TradeDetail({ id, page = false }: { id: number; page?: boolean }
     <Stagger as="div" className="text-[13px]" gap={0.06} delay={0.12}>
       <Item as="div" className="pb-6">
         <div className="flex items-start justify-between gap-6">
-          <div>
-            <div className="flex items-center gap-2"><h2 className="text-[26px] font-semibold leading-none tracking-tight">{t.ticker}</h2><Chip tone={t.side === "LONG" ? "up" : "down"}>{t.side === "LONG" ? "Long" : "Short"}</Chip><Chip tone={t.status === "OPEN" ? "blue" : "neutral"}>{status}</Chip></div>
+          <div className="flex gap-3.5"><Monogram t={t.ticker} className="!h-11 !w-11 !rounded-xl !text-[13px]" /><div>
+            <div className="flex flex-wrap items-center gap-2"><h2 className="text-[26px] font-semibold leading-none tracking-[-0.02em]">{t.ticker}</h2><Chip tone={t.side === "LONG" ? "up" : "down"}>{t.side === "LONG" ? "Long" : "Short"}</Chip><Chip tone={t.status === "OPEN" ? "blue" : "neutral"}>{status}</Chip></div>
             <p className="mt-1.5 text-mute">{t.name} · {t.sector}</p>
             <p className="num mt-3 text-mute">{buy} {t.qty} @ {money(t.entry)} → {t.exit != null ? `${sell} @ ${money(t.exit)}` : `last ${money(t.last)}`} · {t.daysHeld} day{t.daysHeld === 1 ? "" : "s"}</p>
-          </div>
-          <div className="text-right"><Pnl usd={t.pnl} dp={2} className="text-[26px] font-medium leading-none" /><div className={`num mt-1.5 text-[13px] ${t.pnl >= 0 ? "up" : "down"}`}>{spct(t.pnlPct)}</div></div>
+          </div></div>
+          <div className="text-right"><Pnl usd={t.pnl} dp={2} className="text-[26px] font-medium leading-none" /><div className={`pill mt-2 ${t.pnl >= 0 ? "up" : "down"} num !text-[12.5px]`}>{spct(t.pnlPct)}</div></div>
         </div>
       </Item>
 
@@ -82,8 +82,8 @@ export function TradeDetail({ id, page = false }: { id: number; page?: boolean }
 
       <Item as="section" className={ROW}>
         <H>Plan and risk checks</H>
-        <dl className="num grid grid-cols-2 gap-x-8 gap-y-2.5 sm:grid-cols-3">
-          {[["Size", `${t.plan.qty} sh · ${money(t.plan.sizeUsd, 0)}`], ["Of portfolio", pct(t.plan.sizePct, 1)], ["Entry", money(t.plan.entry)], ["Stop", money(t.plan.stop)], ["Target", money(t.plan.target)], ["Reward : risk", t.plan.rewardRisk.toFixed(1)], ["Risk if stopped", money(t.plan.riskUsd, 0)], ["Last exit day", t.plan.lastExitDay]].map(([k, v]) => <div key={k}><dt className="text-[11px] text-mute">{k}</dt><dd className="mt-0.5 text-[13px]">{v}</dd></div>)}
+        <dl className="num grid grid-cols-2 gap-px overflow-hidden rounded-[12px] bg-line shadow-[0_0_0_1px_var(--line)] sm:grid-cols-4">
+          {[["Size", `${t.plan.qty} sh · ${money(t.plan.sizeUsd, 0)}`], ["Of portfolio", pct(t.plan.sizePct, 1)], ["Entry", money(t.plan.entry)], ["Stop", money(t.plan.stop)], ["Target", money(t.plan.target)], ["Reward : risk", t.plan.rewardRisk.toFixed(1)], ["Risk if stopped", money(t.plan.riskUsd, 0)], ["Last exit day", t.plan.lastExitDay]].map(([k, v]) => <div key={k} className="bg-surface px-3.5 py-3"><dt className="text-[11.5px] text-mute">{k}</dt><dd className="mt-1 text-[13.5px] font-medium">{v}</dd></div>)}
         </dl>
         <ul className="mt-5 space-y-2">{t.checks.map((c) => <li key={c.id} className="flex items-start gap-2.5"><svg width="14" height="14" viewBox="0 0 14 14" className={`mt-[2px] shrink-0 ${c.passed ? "text-up" : "text-down"}`} fill="none" stroke="currentColor" strokeWidth="1.6"><path d={c.passed ? "M2.5 7.5l3 3 6-6.5" : "M3 3l8 8M11 3l-8 8"} /></svg><span><span>{c.label}</span><span className="ml-2 text-mute">{c.detail}</span></span></li>)}</ul>
       </Item>

@@ -11,7 +11,12 @@ import { Delta } from "@/components/ui";
 import { money, pct } from "@/lib/fmt";
 import type { DashboardData } from "@/lib/types";
 
-function RoleCard({ href, name, line, stats, foot }: { href: string; name: string; line: string; stats: React.ReactNode; foot: React.ReactNode }) {
+function Area({ data }: { data?: { equity: number }[] }) {
+  if (!data || data.length < 2) return null; const v = data.map((d) => d.equity); const mn = Math.min(...v), rg = Math.max(...v) - mn || 1; const W = 220, H = 64;
+  const line = v.map((x, i) => `${i ? "L" : "M"}${((i / (v.length - 1)) * W).toFixed(1)},${(H - 4 - ((x - mn) / rg) * (H - 10)).toFixed(1)}`).join(" ");
+  return <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 bottom-0 h-[64px] w-full opacity-90" aria-hidden><defs><linearGradient id="rc-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2cf0bd" stopOpacity=".22" /><stop offset="1" stopColor="#2cf0bd" stopOpacity="0" /></linearGradient></defs><path d={`${line} L${W},${H} L0,${H} Z`} fill="url(#rc-a)" /><path d={line} fill="none" stroke="#2cf0bd" strokeOpacity=".7" strokeWidth="1.4" vectorEffect="non-scaling-stroke" strokeLinejoin="round" /></svg>;
+}
+function RoleCard({ href, name, line, stats, foot, curve }: { href: string; name: string; line: string; stats: React.ReactNode; foot: React.ReactNode; curve?: { equity: number }[] }) {
   const ref = useRef<HTMLAnchorElement>(null); const raf = useRef(0);
   const move = (e: React.PointerEvent<HTMLAnchorElement>) => {
     if (e.pointerType !== "mouse" || matchMedia("(prefers-reduced-motion: reduce)").matches) return; const el = ref.current; if (!el) return; const r = el.getBoundingClientRect(); const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
@@ -19,12 +24,12 @@ function RoleCard({ href, name, line, stats, foot }: { href: string; name: strin
   };
   const leave = () => { cancelAnimationFrame(raf.current); const el = ref.current; if (!el) return; ["--rx", "--ry", "--ty"].forEach((k) => el.style.removeProperty(k)); };
   return (
-    <Link ref={ref} href={href} onPointerMove={move} onPointerLeave={leave} className="tilt group relative flex min-h-[260px] flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[rgba(10,22,38,.72)] p-7 backdrop-blur-md hover:border-[rgba(0,179,134,.55)] hover:bg-[rgba(12,28,48,.85)]">
-      <span aria-hidden className="glow pointer-events-none absolute inset-0" />
+    <Link ref={ref} href={href} onPointerMove={move} onPointerLeave={leave} className="tilt group relative flex min-h-[280px] flex-col justify-between overflow-hidden rounded-[20px] border border-white/10 bg-[linear-gradient(180deg,rgba(18,36,60,.78),rgba(10,22,38,.78))] p-7 shadow-[inset_0_1px_0_rgba(255,255,255,.07),0_24px_48px_-24px_rgba(0,0,0,.6)] backdrop-blur-md hover:border-[rgba(0,179,134,.55)]">
+      <span aria-hidden className="glow pointer-events-none absolute inset-0" /><Area data={curve} />
       <div className="relative"><div className="flex items-center justify-between"><h3 className="text-[22px] font-semibold tracking-tight">{name}</h3>
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-white/40 transition-all duration-300 group-hover:translate-x-1 group-hover:text-[#2cf0bd]"><path d="M3 9h12M10 4l5 5-5 5" /></svg></div>
+        <span className="grid h-8 w-8 place-items-center rounded-full border border-white/12 text-white/50 transition-colors duration-300 group-hover:border-[#2cf0bd]/50 group-hover:text-[#2cf0bd]"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5" className="transition-transform duration-300 group-hover:translate-x-0.5"><path d="M3 9h12M10 4l5 5-5 5" /></svg></span></div>
         <p className="mt-2 max-w-[28ch] text-[14px] leading-relaxed text-white/60">{line}</p></div>
-      <div className="relative"><div className="num text-[34px] font-light leading-none tracking-tight">{stats}</div><div className="mt-2 text-[12.5px] text-white/50">{foot}</div></div>
+      <div className="relative pb-9"><div className="num text-[36px] font-light leading-none tracking-tight">{stats}</div><div className="mt-2 text-[12.5px] text-white/55">{foot}</div></div>
     </Link>
   );
 }
@@ -48,22 +53,22 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="flex min-h-[70svh] items-center px-6 sm:px-10"><Reveal as="p" y={20} dur={0.7} className="max-w-[26ch] text-[clamp(26px,3.6vw,46px)] font-medium leading-[1.15] tracking-[-0.025em] text-white/90">It reads the news, picks one stock at a time, and trades under strict limits. Nothing here is real money.</Reveal></section>
+        <section className="flex min-h-[70svh] items-center px-6 sm:px-10"><Reveal as="p" y={20} dur={0.7} className="max-w-[26ch] text-[clamp(26px,3.6vw,46px)] font-medium leading-[1.15] tracking-[-0.025em] text-white/90">It reads the news, picks one stock at a time, and trades under strict limits. <span className="text-white/45">Nothing here is real money.</span></Reveal></section>
 
         <section className="px-6 py-24 sm:px-10"><div className="mx-auto max-w-[1180px]">
-          <Reveal as="h2" className="mb-8 text-[13px] font-medium text-white/50">Choose a view</Reveal>
+          <Reveal as="h2" className="mb-8 text-[14px] font-medium text-white/60">Choose a view</Reveal>
           <div className="grid gap-4 md:grid-cols-3">
-            <Reveal className="grid" delay={0}><RoleCard href="/karthik" name="Karthik" line="The full desk. Every trade, score, cost and agent." stats={k ? money(k.account.equity, 0) : "–"} foot={k ? <><Delta v={k.account.dayPnlPct} /> today · {k.positions.length} open positions</> : "Loading"} /></Reveal>
-            <Reveal className="grid" delay={0.09}><RoleCard href="/family/1" name="Family" line="One family's pro-rata share, in plain language." stats={f ? money(f.account.equity, 0) : "–"} foot={f ? <><Delta v={f.account.totalPnlPct} /> since start · 1/14 share</> : "Loading"} /></Reveal>
-            <Reveal className="grid" delay={0.18}><RoleCard href="/anand" name="Anand" line="A one-page summary of how the pilot is doing." stats={a ? <>{a.account.totalPnlPct >= 0 ? "+" : "-"}{pct(Math.abs(a.account.totalPnlPct), 1)}</> : "–"} foot={a ? <>{a.account.completed} of {a.account.target} trades · {a.account.winRate != null ? pct(a.account.winRate, 0) : "–"} won</> : "Loading"} /></Reveal>
+            <Reveal className="grid" delay={0}><RoleCard href="/karthik" name="Karthik" line="The full desk. Every trade, score, cost and agent." curve={k?.equityCurve} stats={k ? money(k.account.equity, 0) : "–"} foot={k ? <><Delta v={k.account.dayPnlPct} /> today · {k.positions.length} open positions</> : "Loading"} /></Reveal>
+            <Reveal className="grid" delay={0.09}><RoleCard href="/family/1" name="Family" line="One family's pro-rata share, in plain language." curve={f?.equityCurve} stats={f ? money(f.account.equity, 0) : "–"} foot={f ? <><Delta v={f.account.totalPnlPct} /> since start · 1/14 share</> : "Loading"} /></Reveal>
+            <Reveal className="grid" delay={0.18}><RoleCard href="/anand" name="Anand" curve={a?.equityCurve} line="A one-page summary of how the pilot is doing." stats={a ? <>{a.account.totalPnlPct >= 0 ? "+" : "-"}{pct(Math.abs(a.account.totalPnlPct), 1)}</> : "–"} foot={a ? <>{a.account.completed} of {a.account.target} trades · {a.account.winRate != null ? pct(a.account.winRate, 0) : "–"} won</> : "Loading"} /></Reveal>
           </div></div></section>
 
-        <section className="px-6 pb-32 sm:px-10"><div className="mx-auto max-w-[1180px] border-t border-white/10 pt-14">
+        <section className="px-6 pb-32 sm:px-10"><div className="mx-auto max-w-[1180px] rounded-[24px] border border-white/10 bg-[radial-gradient(900px_300px_at_85%_-20%,rgba(44,240,189,.10),transparent_70%),linear-gradient(180deg,rgba(18,36,60,.55),rgba(10,22,38,.55))] p-7 shadow-[inset_0_1px_0_rgba(255,255,255,.06)] sm:p-12">
           <Reveal className="grid items-end gap-10 lg:grid-cols-[1fr_auto]"><div><h2 className="text-[clamp(22px,2.6vw,32px)] font-medium tracking-tight">Ten agents, seven gates, one paper account.</h2><p className="mt-3 max-w-[50ch] text-[15px] leading-relaxed text-white/55">Each idea has to clear every gate. When one is stopped, the reason is kept and shown.</p></div><Link href="/workflow" className="link text-[14px]" style={{ color: "#2cf0bd" }}>See the live pipeline</Link></Reveal>
-          <ol className="mt-10 flex items-center overflow-x-auto pb-2">{steps.map((s, i) => <Reveal as="li" key={s} delay={i * 0.07} y={10} dur={0.45} className="flex shrink-0 items-center"><span className="flex items-center gap-2 rounded-full border border-white/12 px-3.5 py-1.5 text-[12.5px] text-white/75">{i === 5 && <span className="h-[6px] w-[6px] rounded-full bg-[#00b386] breathe" />}{s}</span>{i < steps.length - 1 && <span className="h-px w-8 bg-white/15 sm:w-12" />}</Reveal>)}</ol>
+          <ol className="mt-10 flex items-center overflow-x-auto pb-2">{steps.map((s, i) => <Reveal as="li" key={s} delay={i * 0.07} y={10} dur={0.45} className="flex shrink-0 items-center"><span className="flex items-center gap-2.5 rounded-full border border-white/12 bg-white/[.03] py-1.5 pl-2 pr-4 text-[13px] text-white/80"><span className="num grid h-5 w-5 place-items-center rounded-full bg-white/10 text-[10.5px] text-white/60">{i + 1}</span>{s}{i === 5 && <span className="h-[6px] w-[6px] rounded-full bg-[#00b386] breathe" />}</span>{i < steps.length - 1 && <span className="h-px w-6 bg-[linear-gradient(90deg,rgba(255,255,255,.18),rgba(44,240,189,.35))] sm:w-10" />}</Reveal>)}</ol>
         </div></section>
 
-        <footer className="relative border-t border-white/10 px-6 py-6 text-[12px] text-white/40 sm:px-10">© Anchorline Capital — pilot portfolio · paper trading only</footer>
+        <footer className="relative border-t border-white/10 px-6 py-7 text-[12px] text-white/50 sm:px-10">© Anchorline Capital — pilot portfolio · paper trading only</footer>
       </main>
     </div>
   );

@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { pct } from "@/lib/fmt";
 
-const RAMP = ["#0B2545", "#17436f", "#0e6b80", "#0e8a86", "#4fb3ad", "#8fd0ca", "#c4e6e2"];
+const RAMP = [0, 1, 2, 3, 4, 5, 6].map((i) => `var(--ramp-${i})`);
 export function Donut({ items, size = 168 }: { items: { sector: string; pct: number }[]; size?: number }) {
   const [hi, setHi] = useState<string | null>(null); const total = items.reduce((s, i) => s + i.pct, 0) || 1; const R = size / 2 - 8, r = R - 14; const cx = size / 2;
   const sorted = [...items].sort((a, b) => (a.sector === "Cash" ? 1 : b.sector === "Cash" ? -1 : b.pct - a.pct));

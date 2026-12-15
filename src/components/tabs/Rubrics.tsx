@@ -9,11 +9,11 @@ type O = Record<string, any>;
 const label = (k: string) => titleCase(k.replace(/^(\d)/, "$1")).replace(/ pct/gi, " %").replace(/ usd/gi, " $").replace(/ min$/i, " (min)");
 const val = (v: unknown) => typeof v === "number" || typeof v === "string" ? String(v) : typeof v === "boolean" ? (v ? "Yes" : "No") : "";
 function Block({ id, title, note, children }: { id: string; title: string; note?: string; children: ReactNode }) {
-  return <section id={id} className="scroll-mt-28 border-t border-line pt-8"><h2 className="text-[16px] font-semibold tracking-tight">{title}</h2>{note && <p className="mt-1 max-w-[62ch] text-[13px] text-mute">{note}</p>}<div className="mt-5">{children}</div></section>;
+  return <section id={id} className="card scroll-mt-28 p-6 sm:p-7"><h2 className="text-[16px] font-semibold tracking-[-0.01em]">{title}</h2>{note && <p className="mt-1 max-w-[62ch] text-[13px] text-mute">{note}</p>}<div className="mt-5">{children}</div></section>;
 }
 function KV({ o }: { o: O }) { return <dl className="grid grid-cols-1 gap-x-12 sm:grid-cols-2">{Object.entries(o).filter(([, v]) => typeof v !== "object").map(([k, v]) => <div key={k} className="flex items-baseline justify-between border-b border-line/70 py-2 text-[13px]"><dt className="text-mute">{label(k)}</dt><dd className="num">{val(v)}</dd></div>)}</dl>; }
 function Weights({ title, o }: { title: string; o: O }) {
-  return <div><h3 className="mb-3 text-[13px] font-medium">{title}</h3><div className="space-y-2.5">{Object.entries(o).map(([k, v]) => <div key={k} className="grid grid-cols-[130px_1fr_42px] items-center gap-3 text-[12.5px]"><span className="text-mute">{label(k)}</span><Bar value={(v as number) * 100} color="var(--ink)" /><span className="num text-right">{Math.round((v as number) * 100)}%</span></div>)}</div></div>;
+  return <div><h3 className="mb-3 text-[13px] font-medium">{title}</h3><div className="space-y-2.5">{Object.entries(o).map(([k, v]) => <div key={k} className="grid grid-cols-[130px_1fr_42px] items-center gap-3 text-[12.5px]"><span className="text-mute">{label(k)}</span><Bar value={(v as number) * 100} /><span className="num text-right">{Math.round((v as number) * 100)}%</span></div>)}</div></div>;
 }
 function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
   return <div className="scroll-x"><table className="w-full text-[13px]"><thead><tr className="border-b border-line">{head.map((h, i) => <th key={h} className={`th py-2 font-medium ${i ? "text-right" : "text-left"}`}>{h}</th>)}</tr></thead><tbody>{rows.map((r, i) => <tr key={i} className="border-b border-line/70">{r.map((c, j) => <td key={j} className={`num py-2 ${j ? "text-right" : ""}`}>{c}</td>)}</tr>)}</tbody></table></div>;
@@ -38,19 +38,19 @@ function Md({ src }: { src: string }) {
 
 export function Rubrics() {
   const { data, error, reload } = usePoll<RubricsView>("/api/rubrics");
-  if (!data) return error ? <ErrorNote what="rubrics" onRetry={reload} /> : <div className="space-y-4"><Skeleton className="h-8 w-64" /><Skeleton className="h-48 w-full" /></div>;
+  if (!data) return error ? <ErrorNote what="rubrics" onRetry={reload} /> : <div className="space-y-4"><Skeleton className="h-8 w-64" /><Skeleton className="h-48 w-full !rounded-[var(--r-2)]" /></div>;
   const r = data.rubrics as O; const g: O = r.gates ?? {}; const w: O = r.weights ?? {}; const sz: O = r.sizing ?? {}; const pp: O = r.price_plan ?? {}; const sh: O = r.short ?? {}; const ex: O = r.exits ?? {}; const lr: O = r.learning ?? {};
   const worked = data.markdown.match(/## 2\.12[\s\S]*?(?=\n## )/)?.[0]?.split("\n").slice(1).join("\n").trim();
   const funnel: [string, string][] = [["News", "from sources, scored for trust"], ["Event", `${g.event_min}+`], ["Sector", `${g.sector_min}+`], ["Stock", `${g.stock_min}+`], ["Trade", `${g.trade_entry_default}+`], ["Risk Officer", "all limits"], ["Order", "bracket"]];
   const sectionLinks = [["funnel", "Funnel"], ["scores", "Scores"], ["sizing", "Sizing"], ["plan", "Price plan"], ["exits", "Exits"], ["short", "Shorts"], ["trust", "Source trust"], ["example", "Worked example"]];
   return (
-    <div className="space-y-10">
-      <header className="flex flex-wrap items-end justify-between gap-4"><div><h1 className="text-[28px] font-semibold tracking-tight">Rubrics</h1><p className="mt-1.5 max-w-[60ch] text-[13px] text-mute">Every threshold on this page is read from the live configuration, so what you see is what the system uses.</p></div>
-        {data.pdfAvailable && <a href="/Anchorline_Scoring_Rubrics.pdf" download className="inline-flex h-8 items-center rounded-md border border-line px-3 text-[12.5px] hover:bg-wash">Download Rubrics PDF</a>}</header>
-      <nav className="hidden-sb scroll-x flex gap-5 text-[12.5px] text-mute">{sectionLinks.map(([id, l]) => <a key={id} href={`#${id}`} className="whitespace-nowrap hover:text-ink">{l}</a>)}</nav>
+    <div className="space-y-6">
+      <header className="flex flex-wrap items-end justify-between gap-4"><div><h1 className="text-[28px] font-semibold tracking-[-0.02em]">Rubrics</h1><p className="mt-1.5 max-w-[60ch] text-[13px] text-mute">Every threshold on this page is read from the live configuration, so what you see is what the system uses.</p></div>
+        {data.pdfAvailable && <a href="/Anchorline_Scoring_Rubrics.pdf" download className="btn">Download Rubrics PDF</a>}</header>
+      <nav aria-label="Rubric sections" className="hidden-sb scroll-x -mx-4 flex gap-2 px-4 text-[12.5px] text-mute sm:mx-0 sm:px-0">{sectionLinks.map(([id, l]) => <a key={id} href={`#${id}`} className="pillbtn whitespace-nowrap px-3.5 py-1.5 transition-colors hover:text-ink">{l}</a>)}</nav>
 
       <Block id="funnel" title="Decision funnel" note="An idea must clear every gate in order. Failing any gate ends it, and the reason is stored.">
-        <ol className="grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-7">{funnel.map(([k, v], i) => <li key={k} className="bg-surface p-3"><div className="text-[11px] text-faint">Gate {i}</div><div className="mt-1 text-[14px] font-medium">{k}</div><div className="num mt-0.5 text-[12px] text-mute">{v}</div></li>)}</ol>
+        <ol className="grid gap-2 sm:grid-cols-4 lg:grid-cols-7">{funnel.map(([k, v], i) => <li key={k} className="rounded-[10px] bg-wash p-3 shadow-[inset_0_0_0_1px_var(--line)]"><div className="text-[11px] text-faint">Gate {i}</div><div className="mt-1 text-[14px] font-medium">{k}</div><div className="num mt-0.5 text-[12px] text-mute">{v}</div></li>)}</ol>
         <p className="mt-3 text-[12.5px] text-mute">Trade Score absolute floor is {g.trade_absolute_floor}; each trade the system is behind pace lowers the entry score by {g.pace_threshold_step_per_trade_behind}. A source trusted below {g.min_source_trust_for_trigger} cannot trigger a trade alone.</p>
       </Block>
 
@@ -93,7 +93,7 @@ export function Rubrics() {
       </Block>
 
       <Block id="example" title="Worked example">{worked ? <Md src={worked} /> : <p className="text-[13px] text-mute">No worked example in the document.</p>}</Block>
-      <details className="border-t border-line pt-6"><summary className="cursor-pointer text-[13px] font-medium">Full rubric document</summary><div className="mt-4"><Md src={data.markdown} /></div></details>
+      <details className="card p-6"><summary className="cursor-pointer text-[13.5px] font-semibold">Full rubric document</summary><div className="mt-4"><Md src={data.markdown} /></div></details>
     </div>
   );
 }

@@ -62,7 +62,7 @@ export function ErrorNote({ what, onRetry }: { what: string; onRetry?: () => voi
 }
 export function Section({ title, right, children, className = "", flush = false, bare = false }: { title?: string; right?: ReactNode; children: ReactNode; className?: string; flush?: boolean; bare?: boolean }) {
   const head = (title || right) && <header className={`flex min-h-[44px] items-center justify-between gap-4 ${bare ? "mb-3" : "border-b border-line px-5 py-2.5"}`}><h2 className="text-[13.5px] font-semibold tracking-[-0.005em]">{title}</h2>{right && <div className="text-[12px] text-mute">{right}</div>}</header>;
-  return <m.section className={`${bare ? "" : "card"} ${className}`} variants={rise(6, 0.3)} initial="hidden" animate="show">{head}<div className={bare ? "" : flush ? "" : "p-5"}>{children}</div></m.section>;
+  return <m.section className={`${bare ? "" : "card flex flex-col"} ${className}`} variants={rise(6, 0.3)} initial="hidden" animate="show">{head}<div className={bare ? "" : flush ? "" : "flex-1 p-5"}>{children}</div></m.section>;
 }
 export function Seg<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: { v: T; label: string }[] }) {
   const gid = useId();

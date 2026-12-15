@@ -20,17 +20,17 @@ export function NewsRail() {
   const toggle = () => { setCollapsed((c) => { localStorage.setItem("al-rail", c ? "0" : "1"); return !c; }); };
   return (
     <aside className={`hidden shrink-0 xl:block ${collapsed ? "w-10" : "w-[264px]"} transition-[width] duration-200`} aria-label="Latest news">
-      <div className="sticky top-[104px] pt-8">
+      <div className="sticky top-[112px] pt-9">
         <div className="mb-3 flex items-center justify-between">
-          {!collapsed && <h2 className="text-[12px] font-medium text-mute">Latest news</h2>}
+          {!collapsed && <h2 className="text-[13px] font-semibold">Latest news</h2>}
           <button onClick={toggle} aria-label={collapsed ? "Show latest news" : "Hide latest news"} className="ml-auto grid h-6 w-6 place-items-center rounded text-mute hover:bg-wash hover:text-ink"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.4"><path d={collapsed ? "M9 3 5 7l4 4" : "M5 3l4 4-4 4"} /></svg></button>
         </div>
-        {!collapsed && <ul className="divide-y divide-line border-t border-line">
+        {!collapsed && <ul className="card divide-y divide-line overflow-hidden">
           {(data ?? []).map((n, idx) => {
             const dot = n.direction === "POSITIVE" ? "var(--up)" : n.direction === "NEGATIVE" ? "var(--down)" : "var(--faint)";
             const inner = <><div className="flex gap-2"><span className="mt-[5px] h-[6px] w-[6px] shrink-0 rounded-full" style={{ background: dot }} /><span className="line-clamp-2 text-[12px] leading-[1.45]">{n.headline}</span></div><div className="mt-1 pl-[14px] text-[11px] text-faint">{n.source} · {ago(n.publishedAt, now)}</div></>;
             const isNew = fresh.has(String(n.id)); const firstLoad = known.current == null || !isNew;
-            return <m.li key={n.id} layout="position" className={isNew ? "news-new" : undefined} initial={isNew ? { opacity: 0, y: -10 } : { opacity: 0 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE, delay: firstLoad ? idx * 0.04 : 0 }}>{n.tradeId ? <button onClick={() => open(n.tradeId!)} className="rowh block w-full px-1 py-2.5 text-left">{inner}</button> : <a href={n.url} target="_blank" rel="noreferrer" className="rowh block px-1 py-2.5">{inner}</a>}</m.li>;
+            return <m.li key={n.id} layout="position" className={isNew ? "news-new" : undefined} initial={isNew ? { opacity: 0, y: -10 } : { opacity: 0 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE, delay: firstLoad ? idx * 0.04 : 0 }}>{n.tradeId ? <button onClick={() => open(n.tradeId!)} className="rowh block w-full px-3.5 py-3 text-left">{inner}</button> : <a href={n.url} target="_blank" rel="noreferrer" className="rowh block px-3.5 py-3">{inner}</a>}</m.li>;
           })}
         </ul>}
       </div>
