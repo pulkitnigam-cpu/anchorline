@@ -24,10 +24,10 @@ export function Palette({ open, setOpen }: { open: boolean; setOpen: (b: boolean
   const go = (i: number) => { items[i]?.run(); setOpen(false); };
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center bg-[rgba(8,16,28,.4)] px-4 pt-[14vh] backdrop-blur-[3px]" onMouseDown={() => setOpen(false)}>
-      <div role="dialog" aria-label="Command palette" className="drawer-in menu w-full max-w-[540px] overflow-hidden !rounded-2xl" onMouseDown={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-label="Command palette" className="pop-in menu w-full max-w-[540px] overflow-hidden !rounded-2xl" onMouseDown={(e) => e.stopPropagation()}>
         <input ref={input} value={q} onChange={(e) => { setQ(e.target.value); setSel(0); }} placeholder="Jump to a tab or ticker" className="w-full border-b border-line bg-transparent px-4 py-3.5 text-[14px] outline-none placeholder:text-faint"
           onKeyDown={(e) => { if (e.key === "ArrowDown") { e.preventDefault(); setSel((s) => Math.min(items.length - 1, s + 1)); } else if (e.key === "ArrowUp") { e.preventDefault(); setSel((s) => Math.max(0, s - 1)); } else if (e.key === "Enter") go(sel); else if (e.key === "Escape") setOpen(false); }} />
-        <ul className="max-h-[320px] overflow-auto p-1.5">{items.map((it, i) => <li key={i}><button onMouseEnter={() => setSel(i)} onClick={() => go(i)} className={`flex w-full items-baseline justify-between gap-4 rounded-[10px] px-3 py-2.5 text-left text-[13px] ${i === sel ? "bg-[var(--teal-soft)]" : ""}`}><span>{it.label}</span><span className="truncate text-[11px] text-faint">{it.hint}</span></button></li>)}{items.length === 0 && <li className="px-3 py-6 text-center text-[13px] text-mute">Nothing matches</li>}</ul>
+        <ul className="max-h-[320px] overflow-auto p-1.5">{items.map((it, i) => <li key={i}><button onMouseEnter={() => setSel(i)} onClick={() => go(i)} className={`flex w-full items-baseline justify-between gap-4 rounded-[var(--r-ctl)] px-3 py-2.5 text-left text-[13px] ${i === sel ? "bg-[var(--teal-soft)]" : ""}`}><span>{it.label}</span><span className="truncate text-[11px] text-faint">{it.hint}</span></button></li>)}{items.length === 0 && <li className="px-3 py-6 text-center text-[13px] text-mute">Nothing matches</li>}</ul>
       </div>
     </div>
   );

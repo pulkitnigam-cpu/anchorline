@@ -4,6 +4,7 @@ import { usePoll } from "@/lib/hooks";
 import { ErrorNote, Section, Skeleton, Stat } from "../ui";
 import { ago, dshort, dtime, money, num, titleCase } from "@/lib/fmt";
 import type { CostsData } from "@/lib/types";
+import { CostEstimate } from "../CostEstimate";
 
 export function Costs() {
   const { data, error, reload } = usePoll<CostsData>("/api/costs", 60000); const [hi, setHi] = useState<number | null>(null);
@@ -16,6 +17,7 @@ export function Costs() {
         <Stat label="Cost per trade">{data.costPerTrade != null ? money(data.costPerTrade) : "–"}</Stat><Stat label="API errors">{data.apiErrors}</Stat>
         <Stat label="Database" sub={`of ${data.db.limitMb} MB`}>{data.db.sizeMb != null ? `${data.db.sizeMb.toFixed(0)} MB` : "–"}</Stat>
       </div>
+      {data.estimate && <CostEstimate e={data.estimate} />}
       <Section title="Daily cost" right={hi != null ? `${dshort(data.days[hi].date + "T12:00:00Z")} · ${money(data.days[hi].totalUsd)} · ${num(data.days[hi].calls)} calls` : "LLM tokens plus hosting"}>
         <div className="flex h-28 items-end justify-start gap-2 border-b border-line">{data.days.map((d, i) => <button key={d.date} onMouseEnter={() => setHi(i)} onMouseLeave={() => setHi(null)} onFocus={() => setHi(i)} aria-label={`${d.date} ${money(d.totalUsd)}`} className="max-w-[96px] flex-1 rounded-t-[6px] bg-[image:var(--grad)] transition-opacity" style={{ height: `${(d.totalUsd / mx) * 100}%`, opacity: hi == null || hi === i ? 1 : 0.3 }} />)}</div>
         <div className="mt-1.5 flex justify-between text-[11px] text-faint"><span>{dshort(data.days[0].date + "T12:00:00Z")}</span><span>{dshort(today.date + "T12:00:00Z")}</span></div>

@@ -24,7 +24,7 @@ function RoleCard({ href, name, line, stats, foot, curve }: { href: string; name
   };
   const leave = () => { cancelAnimationFrame(raf.current); const el = ref.current; if (!el) return; ["--rx", "--ry", "--ty"].forEach((k) => el.style.removeProperty(k)); };
   return (
-    <Link ref={ref} href={href} onPointerMove={move} onPointerLeave={leave} className="tilt group relative flex min-h-[280px] flex-col justify-between overflow-hidden rounded-[20px] border border-white/10 bg-[linear-gradient(180deg,rgba(18,36,60,.78),rgba(10,22,38,.78))] p-7 shadow-[inset_0_1px_0_rgba(255,255,255,.07),0_24px_48px_-24px_rgba(0,0,0,.6)] backdrop-blur-md hover:border-[rgba(0,179,134,.55)]">
+    <Link ref={ref} href={href} onPointerMove={move} onPointerLeave={leave} className="tilt group relative flex min-h-[280px] flex-col justify-between overflow-hidden rounded-[var(--r-sheet)] border border-white/10 bg-[linear-gradient(180deg,rgba(18,36,60,.78),rgba(10,22,38,.78))] p-7 shadow-[inset_0_1px_0_rgba(255,255,255,.07),0_24px_48px_-24px_rgba(0,0,0,.6)] backdrop-blur-md hover:border-[rgba(0,179,134,.55)]">
       <span aria-hidden className="glow pointer-events-none absolute inset-0" /><Area data={curve} />
       <div className="relative"><div className="flex items-center justify-between"><h3 className="text-[22px] font-semibold tracking-tight">{name}</h3>
         <span className="grid h-8 w-8 place-items-center rounded-full border border-white/12 text-white/50 transition-colors duration-300 group-hover:border-[#2cf0bd]/50 group-hover:text-[#2cf0bd]"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5" className="transition-transform duration-300 group-hover:translate-x-0.5"><path d="M3 9h12M10 4l5 5-5 5" /></svg></span></div>

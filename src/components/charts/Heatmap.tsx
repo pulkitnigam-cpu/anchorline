@@ -10,7 +10,7 @@ export function Heatmap({ tiles, onSelect, selected }: { tiles: SectorTile[]; on
         const a = Math.min(1, Math.abs(t.changePct) / mx) * 0.30 + 0.05; const s = sign(t.changePct);
         return (
           <button key={t.etf} role="listitem" onClick={() => onSelect?.(t.etf)} aria-pressed={selected === t.etf}
-            className={`group relative flex h-[70px] flex-col justify-between overflow-hidden rounded-[12px] border p-3 text-left press transition-[box-shadow,border-color,transform] hover:-translate-y-px hover:shadow-[var(--elev-2)] ${selected === t.etf ? "border-[var(--teal)] shadow-[0_0_0_2px_var(--teal-soft),var(--elev-1)]" : "border-line"}`}
+            className={`group relative flex h-[70px] flex-col justify-between overflow-hidden rounded-[var(--r-tile)] border p-3 text-left press transition-[box-shadow,border-color,transform] hover:-translate-y-px hover:shadow-[var(--elev-2)] ${selected === t.etf ? "border-[var(--teal)] shadow-[0_0_0_2px_var(--teal-soft),var(--elev-1)]" : "border-line"}`}
             style={{ background: `linear-gradient(160deg, color-mix(in srgb, var(--surface) ${100 - a * 100}%, ${s === "down" ? "var(--down)" : s === "up" ? "var(--up)" : "var(--mute)"}), var(--surface) 115%)` }}>
             <span className="flex items-baseline justify-between gap-2"><span className="truncate text-[12.5px] font-medium">{SHORT[t.sector] ?? t.sector}</span><span className="num text-[11px] text-mute">{t.etf}</span></span>
             <span className={`num text-[16px] font-semibold ${s}`}>{s === "up" ? "▲ " : s === "down" ? "▼ " : ""}{spct(t.changePct).replace(/^[+-]/, "")}</span>

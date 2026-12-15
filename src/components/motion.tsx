@@ -47,3 +47,10 @@ export function CountUp({ id, value, format, className = "", dur = 600 }: { id: 
   }, [value, id, reduce, dur]);
   return <span className={`num relative inline-block ${className}`}>{flash && <span key={flash.k} aria-hidden className={`flash-wash ${flash.dir === "up" ? "bg-up" : "bg-down"}`} />}{format(shown)}</span>;
 }
+
+/** Soft wash that plays when `value` changes after mount (opacity only). Place inside a `relative isolate` parent. */
+export function ChangeFlash({ value, dir, className = "" }: { value: number; dir?: "up" | "down"; className?: string }) {
+  const prev = useRef(value); const [f, setF] = useState<{ k: number; d: "up" | "down" } | null>(null);
+  useEffect(() => { if (prev.current !== value) { setF({ k: Date.now(), d: dir ?? (value > prev.current ? "up" : "down") }); prev.current = value; } }, [value, dir]);
+  return f ? <span key={f.k} aria-hidden className={`flash-wash ${f.d === "up" ? "bg-up" : "bg-down"} ${className}`} style={{ inset: 0, borderRadius: "inherit" }} /> : null;
+}

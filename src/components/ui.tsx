@@ -1,7 +1,7 @@
 "use client";
 import { useId, type ReactNode } from "react";
 import { LayoutGroup, m } from "motion/react";
-import { CountUp, rise } from "./motion";
+import { ChangeFlash, CountUp, rise } from "./motion";
 import { money, pct, sign, smoney, spct } from "@/lib/fmt";
 
 export function Delta({ v, kind = "pct", dp, className = "", plain = false }: { v: number; kind?: "pct" | "usd"; dp?: number; className?: string; plain?: boolean }) {
@@ -10,7 +10,7 @@ export function Delta({ v, kind = "pct", dp, className = "", plain = false }: { 
   return <span className={`num whitespace-nowrap ${plain ? "" : s} ${className}`}>{arrow && <span className="mr-[3px] text-[0.7em] align-[0.08em]">{arrow}</span>}{txt}</span>;
 }
 export function DeltaPill({ v, kind = "pct", dp }: { v: number; kind?: "pct" | "usd"; dp?: number }) {
-  const s = sign(v); return <span className={`pill ${s}`}><Delta v={v} kind={kind} dp={dp} /></span>;
+  const s = sign(v); return <span className={`pill ${s} relative isolate`}><ChangeFlash value={v} /><Delta v={v} kind={kind} dp={dp} /></span>;
 }
 const ICONS: Record<string, string> = {
   overview: "M2.5 2.5h4.5v5.5H2.5zM9 2.5h4.5v3H9zM9 7.5h4.5v6H9zM2.5 10h4.5v3.5H2.5z",
@@ -38,7 +38,7 @@ export function Pnl({ usd, pctV, dp = 0, className = "", count }: { usd: number;
   return <span className={`num whitespace-nowrap ${s} ${className}`}>{s === "up" ? "▲ " : s === "down" ? "▼ " : ""}{count ? <CountUp id={count} value={usd} format={body} /> : body(usd)}{pctV != null && <span className="ml-1.5 opacity-80">{spct(pctV).replace(/^[+-]/, "")}</span>}</span>;
 }
 export function Chip({ children, tone = "neutral", className = "" }: { children: ReactNode; tone?: "neutral" | "up" | "down" | "blue"; className?: string }) {
-  const t = tone === "up" ? "text-[var(--up-text)] bg-[var(--up-soft)]" : tone === "down" ? "text-[var(--down-text)] bg-[var(--down-soft)]" : tone === "blue" ? "text-link bg-[rgba(56,126,209,.1)]" : "text-mute bg-wash";
+  const t = tone === "up" ? "text-[var(--up-text)] bg-[var(--up-soft)]" : tone === "down" ? "text-[var(--down-text)] bg-[var(--down-soft)]" : tone === "blue" ? "text-[var(--chip-blue)] bg-[rgba(56,126,209,.1)]" : "text-mute bg-wash";
   return <span className={`inline-flex items-center rounded-full px-2 py-[2px] text-[11.5px] font-medium leading-4 whitespace-nowrap ${t} ${className}`}>{children}</span>;
 }
 export function DirChip({ d }: { d: string | null | undefined }) {
@@ -62,13 +62,13 @@ export function ErrorNote({ what, onRetry }: { what: string; onRetry?: () => voi
 }
 export function Section({ title, right, children, className = "", flush = false, bare = false }: { title?: string; right?: ReactNode; children: ReactNode; className?: string; flush?: boolean; bare?: boolean }) {
   const head = (title || right) && <header className={`flex min-h-[44px] items-center justify-between gap-4 ${bare ? "mb-3" : "border-b border-line px-5 py-2.5"}`}><h2 className="text-[13.5px] font-semibold tracking-[-0.005em]">{title}</h2>{right && <div className="text-[12px] text-mute">{right}</div>}</header>;
-  return <m.section className={`${bare ? "" : "card flex flex-col"} ${className}`} variants={rise(6, 0.3)} initial="hidden" animate="show">{head}<div className={bare ? "" : flush ? "" : "flex-1 p-5"}>{children}</div></m.section>;
+  return <m.section className={`${bare ? "" : "card card-hover flex flex-col"} ${className}`} variants={rise(6, 0.3)} initial="hidden" animate="show">{head}<div className={bare ? "" : flush ? "" : "flex-1 p-5"}>{children}</div></m.section>;
 }
 export function Seg<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: { v: T; label: string }[] }) {
   const gid = useId();
-  return <LayoutGroup id={gid}><div role="tablist" className="seg inline-flex rounded-[10px] p-[3px] text-[12px]">{options.map((o) => <button key={o.v} role="tab" aria-selected={value === o.v} onClick={() => onChange(o.v)} className={`relative rounded-[7px] px-2.5 py-1 transition-colors ${value === o.v ? "font-medium" : "text-mute hover:text-ink"}`}>{value === o.v && <m.span layoutId="seg-pill" transition={{ type: "spring", stiffness: 520, damping: 40 }} className="absolute inset-0 rounded-[7px] bg-surface shadow-[var(--hi),0_1px_2px_rgba(11,27,46,.12),0_0_0_1px_var(--line)]" />}<span className="relative">{o.label}</span></button>)}</div></LayoutGroup>;
+  return <LayoutGroup id={gid}><div role="tablist" className="seg inline-flex rounded-[var(--r-ctl)] p-[3px] text-[12px]">{options.map((o) => <button key={o.v} role="tab" aria-selected={value === o.v} onClick={() => onChange(o.v)} className={`relative rounded-[var(--r-seg)] px-2.5 py-1 transition-colors ${value === o.v ? "font-medium" : "text-mute hover:text-ink"}`}>{value === o.v && <m.span layoutId="seg-pill" transition={{ type: "spring", stiffness: 520, damping: 40 }} className="absolute inset-0 rounded-[var(--r-seg)] bg-surface seg-thumb" />}<span className="relative">{o.label}</span></button>)}</div></LayoutGroup>;
 }
 export function Bar({ value, max = 100, pass, color = "var(--grad)" }: { value: number; max?: number; pass?: number; color?: string }) {
-  return <div className="relative h-[6px] w-full rounded-full bg-wash shadow-[inset_0_0_0_1px_var(--line)]"><div className="h-full rounded-full transition-[width] duration-500" style={{ width: `${Math.min(100, (value / max) * 100)}%`, background: color }} />{pass != null && <div className="absolute -top-[3px] h-[11px] w-px bg-mute/70" style={{ left: `${(pass / max) * 100}%` }} title={`pass mark ${pass}`} />}</div>;
+  return <div className="relative h-[6px] w-full rounded-full bg-wash shadow-[inset_0_0_0_1px_var(--line)]"><div className="h-full overflow-hidden rounded-full"><div className="fill-in h-full rounded-full" style={{ width: `${Math.min(100, (value / max) * 100)}%`, background: color }} /></div>{pass != null && <div className="absolute -top-[3px] h-[11px] w-px bg-mute/70" style={{ left: `${(pass / max) * 100}%` }} title={`pass mark ${pass}`} />}</div>;
 }
 export { money, pct };

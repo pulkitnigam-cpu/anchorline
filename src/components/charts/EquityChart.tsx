@@ -5,7 +5,7 @@ import { dshort, money, smoney } from "@/lib/fmt";
 import type { DashboardData, TradeRow } from "@/lib/types";
 
 export function EquityChart({ data, trades = [], onTrade, height = 260, mode = "equity" }: { data: DashboardData; trades?: TradeRow[]; onTrade?: (id: number) => void; height?: number; mode?: "equity" | "pnl" }) {
-  const [ref, { w }] = useSize<HTMLDivElement>(); const id = useId().replace(/:/g, ""); const [hover, setHover] = useState<number | null>(null);
+  const [ref, { w }] = useSize<HTMLDivElement>(); const id = useId().replace(/:/g, ""); const [hover, setHover] = useState<number | null>(null); const [drawn, setDrawn] = useState(false); const dc = drawn ? "" : "draw";
   const start = data.account.startEquity; const pts = data.equityCurve; const H = height; const pad = { l: 8, r: 68, t: 12, b: 22 };
   const g = useMemo(() => {
     if (!w || pts.length < 2) return null;
@@ -39,10 +39,10 @@ export function EquityChart({ data, trades = [], onTrade, height = 260, mode = "
           </defs>
           {[0, 1, 2, 3].map((k) => { const v = g.lo + ((g.hi - g.lo) * k) / 3; return <g key={k}><line x1={pad.l} x2={w - pad.r} y1={g.y(v)} y2={g.y(v)} stroke="var(--line)" strokeWidth={1} strokeOpacity={0.7} strokeDasharray="1 5" strokeLinecap="round" /><text x={w - pad.r + 8} y={g.y(v) + 3.5} fontSize={10.5} fill="var(--faint)" className="num">{money(v, 0)}</text></g>; })}
           <line x1={pad.l} x2={w - pad.r} y1={g.y(start)} y2={g.y(start)} stroke="var(--faint)" strokeDasharray="3 4" />
-          <path d={g.area} fill={`url(#ga${id})`} clipPath={`url(#a${id})`} /><path d={g.area} fill={`url(#gb${id})`} clipPath={`url(#b${id})`} />
-          <path d={g.line} fill="none" stroke="var(--up)" strokeWidth={2.2} clipPath={`url(#a${id})`} strokeLinejoin="round" strokeLinecap="round" /><path d={g.line} fill="none" stroke="var(--down)" strokeWidth={2.2} clipPath={`url(#b${id})`} strokeLinejoin="round" strokeLinecap="round" />
+          <path className={dc ? "area-in" : undefined} d={g.area} fill={`url(#ga${id})`} clipPath={`url(#a${id})`} /><path className={dc ? "area-in" : undefined} d={g.area} fill={`url(#gb${id})`} clipPath={`url(#b${id})`} />
+          <path className={dc ? "line-draw" : undefined} onAnimationEnd={() => setDrawn(true)} pathLength={1} d={g.line} fill="none" stroke="var(--up)" strokeWidth={2.2} clipPath={`url(#a${id})`} strokeLinejoin="round" strokeLinecap="round" /><path className={dc ? "line-draw" : undefined} pathLength={1} d={g.line} fill="none" stroke="var(--down)" strokeWidth={2.2} clipPath={`url(#b${id})`} strokeLinejoin="round" strokeLinecap="round" />
           {pts.map((p, i) => { const st = Math.ceil(pts.length / (w < 500 ? 4 : 6)); return ((i % st === 0 && (pts.length - 1 - i >= st / 2 || i === 0)) || i === pts.length - 1) && <text key={i} x={g.x(i)} y={H - 4} fontSize={10.5} fill="var(--faint)" textAnchor={i === 0 ? "start" : i === pts.length - 1 ? "end" : "middle"}>{dshort(p.t)}</text>; })}
-          {markers.map((m) => <circle key={m.t.id} cx={m.cx} cy={m.cy} r={3} fill="var(--surface)" stroke={m.t.pnl >= 0 ? "var(--up)" : "var(--down)"} strokeWidth={1.5} className="cursor-pointer" onClick={() => onTrade?.(m.t.id)}><title>{m.t.ticker} {smoney(m.t.pnl)}</title></circle>)}
+          <g className={dc ? "dots-in" : undefined}>{markers.map((m) => <circle key={m.t.id} cx={m.cx} cy={m.cy} r={3} fill="var(--surface)" stroke={m.t.pnl >= 0 ? "var(--up)" : "var(--down)"} strokeWidth={1.5} className="cursor-pointer" onClick={() => onTrade?.(m.t.id)}><title>{m.t.ticker} {smoney(m.t.pnl)}</title></circle>)}</g>
           <circle cx={g.x(pts.length - 1)} cy={g.y(pts[pts.length - 1].equity)} r={8} fill={pts[pts.length - 1].equity >= start ? "var(--up)" : "var(--down)"} opacity={0.16} /><circle cx={g.x(pts.length - 1)} cy={g.y(pts[pts.length - 1].equity)} r={4} fill={pts[pts.length - 1].equity >= start ? "var(--up)" : "var(--down)"} stroke="var(--surface)" strokeWidth={1.5} />
           {hover != null && <g pointerEvents="none"><g className="tip" style={{ transform: `translate(${g.x(hover)}px, 0px)` }}><line x1={0} x2={0} y1={pad.t} y2={H - pad.b} stroke="var(--faint)" strokeDasharray="3 3" /></g><g className="tip" style={{ transform: `translate(${g.x(hover)}px, ${g.y(pts[hover].equity)}px)` }}><circle r={7} fill="var(--ink)" opacity={0.1} /><circle r={4} fill="var(--surface)" stroke="var(--ink)" strokeWidth={2} /></g></g>}
         </svg>
@@ -56,7 +56,7 @@ export function EquityChart({ data, trades = [], onTrade, height = 260, mode = "
       )}
       {hover != null && w > 0 && (mode === "equity" ? g : bars) && (() => {
         const x = mode === "equity" ? g!.x(hover) : bars!.x(hover); const lab = mode === "equity" ? { a: dshort(pts[hover].t), b: money(pts[hover].equity, 0) } : { a: dshort(bars!.d[hover].d + "T12:00:00Z"), b: smoney(bars!.d[hover].pnl) };
-        return <div className="tip pointer-events-none absolute left-0 top-1 rounded-[10px] border border-line bg-surface px-2.5 py-1.5 text-[11.5px] shadow-[var(--hi),var(--elev-pop)]" style={{ transform: `translateX(${Math.min(w - 120, Math.max(0, x - 54))}px)` }}><div className="text-mute">{lab.a}</div><div className="num text-[13px] font-semibold">{lab.b}</div></div>;
+        return <div className="tip pointer-events-none absolute left-0 top-1 rounded-[var(--r-ctl)] border border-line bg-surface px-2.5 py-1.5 text-[11.5px] shadow-[var(--hi),var(--elev-pop)]" style={{ transform: `translateX(${Math.min(w - 120, Math.max(0, x - 54))}px)` }}><div className="text-mute">{lab.a}</div><div className="num text-[13px] font-semibold">{lab.b}</div></div>;
       })()}
     </div>
   );

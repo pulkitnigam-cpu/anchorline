@@ -82,7 +82,7 @@ export function TradeDetail({ id, page = false }: { id: number; page?: boolean }
 
       <Item as="section" className={ROW}>
         <H>Plan and risk checks</H>
-        <dl className="num grid grid-cols-2 gap-px overflow-hidden rounded-[12px] bg-line shadow-[0_0_0_1px_var(--line)] sm:grid-cols-4">
+        <dl className="num grid grid-cols-2 gap-px overflow-hidden rounded-[var(--r-tile)] bg-line shadow-[0_0_0_1px_var(--line)] sm:grid-cols-4">
           {[["Size", `${t.plan.qty} sh · ${money(t.plan.sizeUsd, 0)}`], ["Of portfolio", pct(t.plan.sizePct, 1)], ["Entry", money(t.plan.entry)], ["Stop", money(t.plan.stop)], ["Target", money(t.plan.target)], ["Reward : risk", t.plan.rewardRisk.toFixed(1)], ["Risk if stopped", money(t.plan.riskUsd, 0)], ["Last exit day", t.plan.lastExitDay]].map(([k, v]) => <div key={k} className="bg-surface px-3.5 py-3"><dt className="text-[11.5px] text-mute">{k}</dt><dd className="mt-1 text-[13.5px] font-medium">{v}</dd></div>)}
         </dl>
         <ul className="mt-5 space-y-2">{t.checks.map((c) => <li key={c.id} className="flex items-start gap-2.5"><svg width="14" height="14" viewBox="0 0 14 14" className={`mt-[2px] shrink-0 ${c.passed ? "text-up" : "text-down"}`} fill="none" stroke="currentColor" strokeWidth="1.6"><path d={c.passed ? "M2.5 7.5l3 3 6-6.5" : "M3 3l8 8M11 3l-8 8"} /></svg><span><span>{c.label}</span><span className="ml-2 text-mute">{c.detail}</span></span></li>)}</ul>

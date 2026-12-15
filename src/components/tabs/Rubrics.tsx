@@ -50,7 +50,7 @@ export function Rubrics() {
       <nav aria-label="Rubric sections" className="hidden-sb scroll-x -mx-4 flex gap-2 px-4 text-[12.5px] text-mute sm:mx-0 sm:px-0">{sectionLinks.map(([id, l]) => <a key={id} href={`#${id}`} className="pillbtn whitespace-nowrap px-3.5 py-1.5 transition-colors hover:text-ink">{l}</a>)}</nav>
 
       <Block id="funnel" title="Decision funnel" note="An idea must clear every gate in order. Failing any gate ends it, and the reason is stored.">
-        <ol className="grid gap-2 sm:grid-cols-4 lg:grid-cols-7">{funnel.map(([k, v], i) => <li key={k} className="rounded-[10px] bg-wash p-3 shadow-[inset_0_0_0_1px_var(--line)]"><div className="text-[11px] text-faint">Gate {i}</div><div className="mt-1 text-[14px] font-medium">{k}</div><div className="num mt-0.5 text-[12px] text-mute">{v}</div></li>)}</ol>
+        <ol className="grid gap-2 sm:grid-cols-4 lg:grid-cols-7">{funnel.map(([k, v], i) => <li key={k} className="rounded-[var(--r-ctl)] bg-wash p-3 shadow-[inset_0_0_0_1px_var(--line)]"><div className="text-[11px] text-faint">Gate {i}</div><div className="mt-1 text-[14px] font-medium">{k}</div><div className="num mt-0.5 text-[12px] text-mute">{v}</div></li>)}</ol>
         <p className="mt-3 text-[12.5px] text-mute">Trade Score absolute floor is {g.trade_absolute_floor}; each trade the system is behind pace lowers the entry score by {g.pace_threshold_step_per_trade_behind}. A source trusted below {g.min_source_trust_for_trigger} cannot trigger a trade alone.</p>
       </Block>
 

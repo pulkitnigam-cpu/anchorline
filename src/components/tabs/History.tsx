@@ -40,8 +40,8 @@ export function History({ view }: { view: View }) {
           <input value={f.q} onChange={(e) => set("q")(e.target.value)} placeholder="Search ticker, headline" aria-label="Search" className="field w-[200px] placeholder:text-faint" />
           <Sel v={f.sector} set={set("sector")} ph="All sectors" opts={SECT.map((s) => [s, s])} /><Sel v={f.source} set={set("source")} ph="All sources" opts={sources.map((s) => [s, s])} />
           <Sel v={f.result} set={set("result")} ph="Win or loss" opts={[["win", "Wins"], ["loss", "Losses"]]} /><Sel v={f.status} set={set("status")} ph="Open or closed" opts={[["open", "Open"], ["closed", "Closed"]]} />
-          <input type="date" value={f.from} onChange={(e) => set("from")(e.target.value)} aria-label="From date" className="num field" /><span className="text-faint">–</span>
-          <input type="date" value={f.to} onChange={(e) => set("to")(e.target.value)} aria-label="To date" className="num field" />
+          <span className="inline-flex items-center gap-2"><input type="date" value={f.from} onChange={(e) => set("from")(e.target.value)} aria-label="From date" className="num field" /><span className="text-faint">–</span>
+          <input type="date" value={f.to} onChange={(e) => set("to")(e.target.value)} aria-label="To date" className="num field" /></span>
           {Object.entries(f).some(([, v]) => v) && <button className="text-[12px] text-mute hover:text-ink" onClick={() => setF({ q: "", sector: "", source: "", result: "", status: "", from: "", to: "" })}>Clear</button>}
         </div>
         {!rows ? (error ? <ErrorNote what="trades" onRetry={reload} /> : <Skeleton className="h-64 w-full !rounded-[var(--r-2)]" />) : rows.length === 0 ? (Object.values(f).some((v) => v) ? <Empty title="No trades match these filters" hint="Clear a filter to see more." /> : <Empty title="No trades yet" hint="Every trade the pilot makes is listed here with its reason and news link." />) : <TradesTable rows={rows} sort={sort} dir={dir} onSort={onSort} />}
