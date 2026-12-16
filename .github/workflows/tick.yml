@@ -1,10 +1,12 @@
 name: Anchorline scheduler
-# GitHub Actions free-tier scheduler: triggers the agents every ~5 minutes (cron can drift by several minutes).
-# Auth: the job sends GitHub's own signed OIDC token, which the site verifies (this repo, main, this workflow).
-# No repository secret is needed; if a CRON_SECRET secret exists it is sent as well. A daily Vercel Cron is the backup.
+# Keeps the agents running: each job calls the tick endpoint every 5 minutes for ~5h45m, then hands over
+# to the next queued job. The hourly schedule only needs to start a job now and then, so GitHub skipping
+# scheduled runs (common on quiet repos) does not stop the system. A daily Vercel Cron is the backup.
+# Auth: GitHub's own signed OIDC token, verified by the site (this repo, main, this workflow). No secret needed;
+# if a CRON_SECRET repository secret exists it is sent as well.
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "7 * * * *"
   workflow_dispatch: {}
 permissions:
   id-token: write
@@ -13,18 +15,29 @@ concurrency: { group: anchorline-tick, cancel-in-progress: false }
 jobs:
   tick:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 355
     steps:
-      - name: Call the tick endpoint
+      - name: Tick every 5 minutes
         env:
           SITE_URL: ${{ secrets.SITE_URL || 'https://anchorline-eight.vercel.app' }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          LOOP_MINUTES: "345"
         run: |
-          set -euo pipefail
-          for i in 1 2 3; do
-            tok=$(curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=anchorline-tick" | jq -r .value)
-            code=$(curl -sS -m 280 -o out.json -w "%{http_code}" -X POST -H "x-github-oidc: $tok" ${CRON_SECRET:+-H "Authorization: Bearer $CRON_SECRET"} "$SITE_URL/api/cron/tick" || true)
-            echo "attempt $i -> HTTP $code"; [ "$code" = "200" ] && { head -c 600 out.json; exit 0; }
-            sleep $((i*10))
+          set -uo pipefail
+          tick() {
+            for i in 1 2 3; do
+              tok=$(curl -sS -m 20 -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=anchorline-tick" | jq -r .value)
+              code=$(curl -sS -m 280 -o out.json -w "%{http_code}" -X POST -H "x-github-oidc: $tok" ${CRON_SECRET:+-H "Authorization: Bearer $CRON_SECRET"} "$SITE_URL/api/cron/tick" || true)
+              echo "$(date -u +%H:%M:%S) attempt $i -> HTTP $code"
+              [ "$code" = "200" ] && { head -c 300 out.json; echo; return 0; }
+              sleep $((i*10))
+            done
+            return 1
+          }
+          end=$(( $(date +%s) + LOOP_MINUTES*60 )); ok=0; fail=0
+          while [ "$(date +%s)" -lt "$end" ]; do
+            if tick; then ok=$((ok+1)); else fail=$((fail+1)); fi
+            sleep $(( 300 - $(date +%s) % 300 ))
           done
-          exit 1
+          echo "done: $ok ok, $fail failed"
+          [ "$ok" -gt 0 ]
