@@ -5,7 +5,7 @@ import { q } from "../db";
 import { getConfig } from "../config";
 import { getRubrics } from "../rubrics";
 import { getSession, type Session } from "../session";
-import { dayOfHold } from "../time";
+import { dayOfHold, ymd } from "../time";
 import { manageStop } from "../scoring";
 import { snaps } from "./market";
 import { sectorEtfStats } from "./market";
@@ -108,7 +108,7 @@ export async function runManage() {
         if (src) { const reason: ExitReason = filledLeg ? (filledLeg.type === "limit" ? "target" : "stop") : ((t.exit_reason as ExitReason) ?? "manual"); await closeTrade(t, Number(src.filled_avg_price), reason, new Date(src.filled_at ?? Date.now())); actions.push(`${t.ticker} closed (${reason})`); }
         continue;
       }
-      const sn = snapMap[t.ticker]; const last = Number(pos.current_price); const day = dayOfHold(String(t.entry_day).slice(0, 10), sess.today, sess.tradingDays);
+      const sn = snapMap[t.ticker]; const last = Number(pos.current_price); const day = dayOfHold(ymd(t.entry_day), sess.today, sess.tradingDays);
       const maxDays = Math.min(cfg.max_hold_days, R.exits.hard_exit_day); const Rv = Number(t.plan?.r ?? Math.abs(entry - Number(t.stop))) || 1; const gainR = (dir * (last - entry)) / Rv;
       const extreme = dir === 1 ? Math.max(Number(t.high_water ?? entry), last) : Math.min(Number(t.high_water ?? entry), last);
       await q("update trades set high_water=$2 where id=$1", [t.id, extreme]);

@@ -9,7 +9,7 @@ import { rubricsRaw } from "./rubrics";
 import { llmConfigured } from "./llm";
 import { mailConfigured } from "./mailer";
 import { env } from "./env";
-import { dayOfHold, etDate } from "./time";
+import { dayOfHold, etDate, ymd } from "./time";
 import { getSession, tradingCalendar } from "./session";
 import { dailyBars, snaps } from "./agents/market";
 import { universe, sectorOf, SECTOR_ETFS } from "./sources";
@@ -28,7 +28,7 @@ const tradingDays = async () => {
 };
 
 function rowToTrade(t: any, days: string[], today: string, last?: number | null): T.TradeRow {
-  const open = t.status === "OPEN" || t.status === "PENDING"; const entryDay = String(t.entry_day ?? today).slice(0, 10);
+  const open = t.status === "OPEN" || t.status === "PENDING"; const entryDay = ymd(t.entry_day ?? today);
   const closedDay = t.closed_at ? etDate(t.closed_at) : today; const dh = dayOfHold(entryDay, open ? today : closedDay, days);
   const dir = t.side === "SHORT" ? -1 : 1; const entry = N(t.entry ?? t.plan?.entry);
   const pnl = open ? (last && entry ? dir * (last - entry) * N(t.qty) : 0) : N(t.pnl); const pnlPct = open ? (last && entry ? (dir * (last - entry)) / entry * 100 : 0) : N(t.pnl_pct);
@@ -67,7 +67,7 @@ export const getTrade: T.DataApi["getTrade"] = async (id) => {
     ...base, why: r.why ?? "",
     news: { id: Number(news.id), headline: news.headline, source: news.source, sourceKind: news.source_kind, url: news.url, publishedAt: iso(news.published_at), trust: N(ev?.source_trust, 0.7), summary: ev?.summary ?? news.summary ?? "", scope: ev?.scope, direction: ev?.direction, corroboration: dups.map((d) => ({ source: d.source, url: d.url })) },
     scores: { event: N(sc.event), sector: N(sc.sector), stock: N(sc.stock), trade: N(sc.trade, N(r.trade_score)), eventParts: sc.eventParts && Object.keys(sc.eventParts).length ? sc.eventParts : { materiality: N(ev?.materiality), surprise: N(ev?.surprise), novelty: N(ev?.novelty), source_trust: N(ev?.source_trust) * 100, confidence: N(ev?.confidence) }, sectorParts: sc.sectorParts ?? sig?.parts ?? {}, stockParts: sc.stockParts ?? {} },
-    plan: { entry: N(plan.entry), stop: N(r.stop ?? plan.stop), target: N(r.target ?? plan.target), qty: N(r.qty ?? plan.qty), sizePct: N(r.size_pct), sizeUsd: N(plan.sizeUsd), r: N(plan.r), rewardRisk: N(plan.rewardRisk), lastExitDay: String(r.hard_exit_day ?? "").slice(0, 10), riskUsd: N(plan.riskUsd) },
+    plan: { entry: N(plan.entry), stop: N(r.stop ?? plan.stop), target: N(r.target ?? plan.target), qty: N(r.qty ?? plan.qty), sizePct: N(r.size_pct), sizeUsd: N(plan.sizeUsd), r: N(plan.r), rewardRisk: N(plan.rewardRisk), lastExitDay: ymd(r.hard_exit_day ?? ""), riskUsd: N(plan.riskUsd) },
     checks: r.checks ?? [], timeline: tl.map((s) => ({ step: s.step, agent: s.agent, at: iso(s.at), note: s.note ?? undefined })),
     sectorContext: { etf: sig?.etf ?? plan.etf ?? "", etfReturnPct: N(plan.etfReturnPct), spyReturnPct: N(plan.spyReturnPct), note: sig?.note ?? plan.sectorNote ?? "" },
     learning: learning ? { source: learning.source, before: N(learning.before), after: N(learning.after), note: learning.note } : null,

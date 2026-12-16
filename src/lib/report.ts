@@ -7,7 +7,7 @@ import { getConfig } from "./config";
 import { getRubrics } from "./rubrics";
 import { llm, llmConfigured } from "./llm";
 import { env } from "./env";
-import { etDate, istString } from "./time";
+import { etDate, istString, ymd } from "./time";
 import { dailyBars } from "./agents/market";
 import { universe } from "./sources";
 
@@ -54,7 +54,7 @@ export async function buildReport(sessionToday: string, tradingDays: string[]): 
   ];
   const allOpen = await q<any>("select * from trades where status in ('OPEN','PENDING') order by opened_at");
   const posBy = new Map(pos.map((p) => [p.symbol, p]));
-  const positions = [...allOpen.map((t: any) => { const p = posBy.get(t.ticker); const dayN = Math.max(1, tradingDays.indexOf(sessionToday) - tradingDays.indexOf(String(t.entry_day ?? sessionToday).slice(0, 10)) + 1); const now = p ? Number(p.current_price) : Number(t.entry ?? 0); const dir = t.side === "SHORT" ? -1 : 1; const entry = Number(t.entry ?? now); return { ticker: t.ticker, side: t.side, opened: t.opened_at ? new Date(t.opened_at).toLocaleDateString("en-US", { weekday: "short", timeZone: "America/New_York" }) : "pending", entry, now, pnl: dir * (now - entry) * Number(t.qty ?? 0), pnlPct: entry ? (dir * (now - entry)) / entry * 100 : 0, day: dayN, status: t.status === "PENDING" ? "Order working" : dayN >= cfg.max_hold_days ? "Closes today (day 3)" : t.breakeven_set ? "Stop moved to break-even" : `Stop ${t.stop}`, tradeId: Number(t.id) }; }),
+  const positions = [...allOpen.map((t: any) => { const p = posBy.get(t.ticker); const dayN = Math.max(1, tradingDays.indexOf(sessionToday) - tradingDays.indexOf(ymd(t.entry_day ?? sessionToday)) + 1); const now = p ? Number(p.current_price) : Number(t.entry ?? 0); const dir = t.side === "SHORT" ? -1 : 1; const entry = Number(t.entry ?? now); return { ticker: t.ticker, side: t.side, opened: t.opened_at ? new Date(t.opened_at).toLocaleDateString("en-US", { weekday: "short", timeZone: "America/New_York" }) : "pending", entry, now, pnl: dir * (now - entry) * Number(t.qty ?? 0), pnlPct: entry ? (dir * (now - entry)) / entry * 100 : 0, day: dayN, status: t.status === "PENDING" ? "Order working" : dayN >= cfg.max_hold_days ? "Closes today (day 3)" : t.breakeven_set ? "Stop moved to break-even" : `Stop ${t.stop}`, tradeId: Number(t.id) }; }),
     ...closed.map((t: any) => ({ ticker: t.ticker, side: t.side, opened: new Date(t.opened_at).toLocaleDateString("en-US", { weekday: "short", timeZone: "America/New_York" }), entry: Number(t.entry), now: Number(t.exit), pnl: Number(t.pnl), pnlPct: Number(t.pnl_pct), day: 3, status: `Closed: ${t.exit_reason}`, tradeId: Number(t.id) }))];
   // ---- skipped / quiet ----
   const skippedRows = await q<any>("select s.ticker, s.headline, s.reason, s.gate, e.event_score from skipped_ideas s left join events e on e.id=s.event_id where s.created_at > now() - interval '24 hours' order by e.event_score desc nulls last limit 40");

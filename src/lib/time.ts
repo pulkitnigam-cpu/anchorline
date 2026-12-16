@@ -20,3 +20,8 @@ export function hardExitDay(entryDay: string, maxDays: number, tradingDays: stri
   const i = tradingDays.indexOf(entryDay);
   return tradingDays[Math.min(tradingDays.length - 1, (i < 0 ? 0 : i) + maxDays - 1)] ?? entryDay;
 }
+/** A DATE column as YYYY-MM-DD, whether the driver returned a string or a Date at UTC midnight. */
+export function ymd(v: unknown): string {
+  if (v instanceof Date) return isNaN(v.getTime()) ? "" : v.toISOString().slice(0, 10);
+  return String(v ?? "").slice(0, 10);
+}
