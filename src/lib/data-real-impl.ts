@@ -197,7 +197,7 @@ export const getHealth: T.DataApi["getHealth"] = async () => {
   const checks: Record<string, string> = {}; let ok = true; const set = (k: string, good: boolean, msg: string) => { checks[k] = good ? `ok: ${msg}` : `fail: ${msg}`; ok &&= good; };
   try { await q("select 1"); set("database", true, "connected"); } catch { set("database", false, "unreachable"); }
   try { const c = await alpaca.clock(); set("alpaca_paper", true, c.is_open ? "market open" : "market closed"); } catch { set("alpaca_paper", false, "unreachable"); }
-  const l = llmConfigured(); checks.llm = l.ok ? `ok: ${l.provider}` : `warn: ${l.reason}`; checks.smtp = mailConfigured() ? "ok: configured" : "warn: SMTP not configured"; checks.imap = env("IMAP_USER") ? "ok: configured" : "warn: IMAP not configured";
+  const l = llmConfigured(); checks.llm = l.ok ? `ok: ${l.provider}` : `warn: ${l.reason}`; checks.smtp = mailConfigured() ? "ok: configured" : "warn: SMTP not configured"; checks.imap = (env("IMAP_USER") || env("SMTP_USER")) && (env("IMAP_PASS") || env("SMTP_PASS")) ? "ok: configured" : "warn: IMAP not configured";
   const hb = (await q<any>("select at from heartbeats where agent='orchestrator'").catch(() => []))[0]; const age = hb ? (Date.now() - new Date(hb.at).getTime()) / 60000 : null;
   checks.scheduler = age === null ? "warn: no tick yet" : age < 20 ? `ok: last tick ${age.toFixed(0)} min ago` : `warn: last tick ${age.toFixed(0)} min ago`; checks.paper_only = "ok: paper-api.alpaca.markets";
   return { ok, checks, at: new Date().toISOString() };
