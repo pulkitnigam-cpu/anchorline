@@ -23,6 +23,7 @@
   --tint-0: oklch(91% 0.03 78); --tint-0-ink: oklch(30% 0.04 60); --tint-1: oklch(92% 0.04 150); --tint-1-ink: oklch(38% 0.08 150); --tint-2: oklch(91% 0.015 70); --tint-2-ink: oklch(35% 0.02 60); --tint-3: oklch(90% 0.05 80); --tint-3-ink: oklch(40% 0.09 70);
 }
 [data-theme="dark"] {
+  --stage-1: oklch(80% .12 82); --stage-2: oklch(74% .14 62); --stage-3: oklch(70% .13 38); --stage-4: oklch(76% .09 118); --stage-5: oklch(74% .07 235); --stage-6: #00b386;
   /* Spore, "head-torch" colourway: warm black, parchment ink, ochre signal. */
   --chip-blue: oklch(80% 0.06 80);
   --paper: oklch(12.5% 0.009 60); --surface: oklch(16.5% 0.012 58); --ink: oklch(93% 0.03 85); --mute: oklch(71% 0.02 72); --faint: oklch(64% 0.02 70); --line: oklch(27% 0.016 60); --wash: oklch(19.5% 0.014 58);
@@ -218,3 +219,7 @@ html, body { overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) { .tab-enter .card { animation: none; } }
 /* the portfolio figure speaks in the display face */
 .kpi-figure { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.015em; font-variant-numeric: lining-nums tabular-nums; }
+
+/* home: pinned stages ticket and opening sequence */
+.ticket { background: color-mix(in oklch, var(--surface) 88%, transparent); border: 1px solid var(--line); box-shadow: 0 30px 80px -30px rgb(0 0 0 / .6), inset 0 1px 0 rgb(255 255 255 / .05); backdrop-filter: blur(6px); }
+@media (prefers-reduced-motion: reduce) { .intro { display: none; } }

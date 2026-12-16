@@ -5,6 +5,8 @@ import Link from "next/link";
 import Lenis from "lenis";
 import { Brand } from "@/components/Brand";
 import { HeroScene } from "@/components/home/HeroScene";
+import { Intro } from "@/components/home/Intro";
+import { Gates } from "@/components/home/Gates";
 import { usePoll } from "@/lib/hooks";
 import { Delta } from "@/components/ui";
 import { money, pct } from "@/lib/fmt";
@@ -14,10 +16,10 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 const reduced = () => typeof window !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Line-by-line mask reveal: each line rises out from behind its own clip. */
-function MaskLines({ lines, delay = 0.15 }: { lines: string[]; delay?: number }) {
+function MaskLines({ lines, delay = 0.15, go = true }: { lines: string[]; delay?: number; go?: boolean }) {
   return <>{lines.map((l, i) => (
     <span key={l} className="block overflow-hidden pb-[0.08em] pt-[0.04em]">
-      <m.span className="block" initial={{ y: "108%" }} animate={{ y: "0%" }} transition={{ duration: 1.05, ease: EASE, delay: delay + i * 0.12 }}>{l}</m.span>
+      <m.span className="block" initial={{ y: "108%" }} animate={{ y: go ? "0%" : "108%" }} transition={{ duration: 1.05, ease: EASE, delay: delay + i * 0.12 }}>{l}</m.span>
     </span>
   ))}</>;
 }
@@ -56,38 +58,6 @@ function Rise({ children, delay = 0, className, as = "div" }: { children: React.
   return <C className={className} initial={{ opacity: 0, y: 26 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-12% 0px" }} transition={{ duration: 0.8, ease: EASE, delay }}>{children}</C>;
 }
 
-const STAGES = [
-  { n: "01", name: "Ingest", does: "Collects news from SEC filings, official releases, company pages, Alpaca and RSS feeds, and removes duplicates." },
-  { n: "02", name: "News Analyst", does: "Reads each item, decides what happened, how big it is, and whether it is good or bad news. Gives it an Event Score." },
-  { n: "03", name: "Sector Strategist", does: "Checks whether the sector is actually moving the way the news says, or if the move is already priced in." },
-  { n: "04", name: "Stock Selector", does: "Chooses the single best company in the sector and writes the plain-language reason." },
-  { n: "05", name: "Risk Officer", does: "Checks every hard limit: position cap, cash buffer, sector cap, daily loss. Can veto any trade." },
-  { n: "06", name: "Executor", does: "Places the bracket order on the Alpaca paper account with the entry, stop and target." },
-];
-
-/** Sticky card stacking: each stage pins below the previous one and the earlier cards settle back a step. */
-function Stack() {
-  return (
-    <ol className="relative mt-14 grid gap-6">
-      {STAGES.map((s, i) => <StackCard key={s.n} s={s} i={i} />)}
-    </ol>
-  );
-}
-function StackCard({ s, i }: { s: (typeof STAGES)[number]; i: number }) {
-  const ref = useRef<HTMLLIElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const scale = useTransform(scrollYProgress, [0, 1], [1, 0.94]); const dim = useTransform(scrollYProgress, [0, 1], [1, 0.55]);
-  return (
-    <li ref={ref} className="sticky" style={{ top: `calc(96px + ${i * 22}px)` }}>
-      <m.div style={{ scale, opacity: dim }} className="well grained origin-top grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-8 gap-y-3 rounded-[var(--r-sheet)] border border-[var(--line)] p-8 sm:grid-cols-[110px_minmax(0,1fr)_minmax(0,1.3fr)] sm:px-10 sm:py-9">
-        <span className="figure text-[44px] leading-none text-[var(--brass)]">{s.n}</span>
-        <h3 className="display text-[clamp(24px,2.4vw,32px)] leading-[1.05]">{s.name}</h3>
-        <p className="col-span-2 max-w-[52ch] text-[16px] leading-[1.6] text-[var(--mute)] sm:col-span-1">{s.does}</p>
-      </m.div>
-    </li>
-  );
-}
-
 /** Border spotlight that follows the pointer on a role card (mouse only; static on touch and reduced motion). */
 function RoleCard({ href, name, line, figure, foot }: { href: string; name: string; line: string; figure: React.ReactNode; foot: React.ReactNode }) {
   const ref = useRef<HTMLAnchorElement>(null);
@@ -105,13 +75,19 @@ function RoleCard({ href, name, line, figure, foot }: { href: string; name: stri
 
 export default function Home() {
   const { data: k } = usePoll<DashboardData>("/api/dashboard?view=karthik", 30000); const { data: f } = usePoll<DashboardData>("/api/dashboard?view=family", 30000); const { data: a } = usePoll<DashboardData>("/api/dashboard?view=anand", 30000);
-  useEffect(() => { document.title = "Anchorline Capital"; if (reduced()) return; const l = new Lenis({ lerp: 0.1 }); let id = requestAnimationFrame(function raf(t) { l.raf(t); id = requestAnimationFrame(raf); }); return () => { cancelAnimationFrame(id); l.destroy(); }; }, []);
+  useEffect(() => { document.title = "Anchorline Capital"; }, []);
   const [scrolled, setScrolled] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [still, setStill] = useState(false);
+  useEffect(() => setStill(reduced()), []);
+  useEffect(() => { if (!ready || reduced()) return; const l = new Lenis({ lerp: 0.1 }); let id = requestAnimationFrame(function raf(t) { l.raf(t); id = requestAnimationFrame(raf); }); return () => { cancelAnimationFrame(id); l.destroy(); }; }, [ready]);
   useEffect(() => { const f = () => setScrolled(scrollY > innerHeight * 0.6); f(); addEventListener("scroll", f, { passive: true }); return () => removeEventListener("scroll", f); }, []);
   const fn = k?.funnel; const top = Math.max(1, fn?.news ?? 1);
   const rows = fn ? [["Events scored", fn.events], ["Sector checks", fn.sectorChecks], ["Stock picks", fn.stockPicks], ["Trades placed", fn.trades]] as const : [];
   return (
     <div data-theme="dark" className="home relative min-h-screen bg-[var(--paper)] text-[var(--ink)]">
+      <noscript><style>{".intro{display:none}"}</style></noscript>
+      <Intro onReveal={() => setReady(true)} />
       <HeroScene />
       <header data-scrolled={scrolled} className="home-header fixed inset-x-0 top-0 z-30 flex h-[72px] items-center justify-between px-6 sm:px-10">
         <Brand dark href="/" />
@@ -126,9 +102,9 @@ export default function Home() {
         {/* 1. Hero: headline, one sentence, two actions. The anchor is the signature, live on the right. */}
         <section className="pointer-events-none flex min-h-[100svh] items-center px-6 sm:px-10">
           <div className="pointer-events-auto w-full max-w-[1280px] pt-10 sm:mx-auto">
-            <h1 className="display max-w-[11ch] text-[clamp(48px,7.6vw,112px)] leading-[0.98] [overflow-wrap:break-word]"><MaskLines lines={["Every trade,", "explained."]} /></h1>
-            <m.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: EASE, delay: 0.55 }} className="mt-7 max-w-[40ch] text-[18px] leading-[1.6] text-[var(--mute)]">An AI pilot that reads the news and paper-trades a family office portfolio, with the reason behind every position one click away.</m.p>
-            <m.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE, delay: 0.75 }} className="mt-10 flex flex-wrap gap-3">
+            <h1 className="display max-w-[11ch] text-[clamp(48px,7.6vw,112px)] leading-[0.98] [overflow-wrap:break-word]"><MaskLines lines={["Every trade,", "explained."]} go={ready} /></h1>
+            <m.p initial={{ opacity: 0, y: 14 }} animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }} transition={{ duration: 0.9, ease: EASE, delay: 0.55 }} className="mt-7 max-w-[40ch] text-[18px] leading-[1.6] text-[var(--mute)]">An AI pilot that reads the news and paper-trades a family office portfolio, with the reason behind every position one click away.</m.p>
+            <m.div initial={{ opacity: 0, y: 12 }} animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }} transition={{ duration: 0.8, ease: EASE, delay: 0.75 }} className="mt-10 flex flex-wrap gap-3">
               <Link href="/karthik" className="cta cta--primary h-12 px-7 text-[15px]">Open the dashboard</Link>
               <Link href="/workflow" className="cta cta--ghost h-12 px-7 text-[15px]">Watch the pipeline</Link>
             </m.div>
@@ -163,12 +139,10 @@ export default function Home() {
           </div>
         </section>
 
-        {/* 4. The pipeline as a stack of cards that pin and settle as you scroll. */}
-        <section className="bg-[var(--paper)] px-6 pb-40 pt-16 sm:px-10">
-          <div className="mx-auto max-w-[1080px]">
-            <Rise><h2 className="display text-[clamp(32px,3.6vw,52px)] leading-[1.04]">How an idea becomes a trade.</h2></Rise>
-            <Stack />
-          </div>
+        {/* 4. The pipeline, pinned: each stage set huge behind one ticket as you scroll. */}
+        <section className="bg-[var(--paper)] pb-24 sm:pb-32">
+          {still && <div className="mx-auto max-w-[1080px] px-6 pt-16 sm:px-10"><h2 className="display text-[clamp(32px,3.6vw,52px)] leading-[1.04]">How an idea becomes a trade.</h2></div>}
+          <Gates still={still} />
         </section>
 
         {/* 5. Choose a view: the three dashboards, each with its live figure. */}
