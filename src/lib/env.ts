@@ -4,7 +4,12 @@ export const DATA_URL = "https://data.alpaca.markets";
 
 export class SafetyError extends Error {}
 
-export function env(name: string, fallback = ""): string { return (process.env[name] ?? fallback).trim(); }
+/** Mail login: SMTP_USERog / SMTP_PASSog (the system's own mailbox) take precedence when set. */
+const PREFERRED: Record<string, string> = { SMTP_USER: "SMTP_USERog", SMTP_PASS: "SMTP_PASSog" };
+export function env(name: string, fallback = ""): string {
+  const alt = PREFERRED[name]; const a = alt ? (process.env[alt] ?? "").trim() : "";
+  return a || (process.env[name] ?? fallback).trim();
+}
 
 /** H1: abort if anything other than the paper endpoint / a paper key is configured. */
 export function assertPaperOnly(e: NodeJS.ProcessEnv = process.env): void {
@@ -19,7 +24,7 @@ export function assertPaperOnly(e: NodeJS.ProcessEnv = process.env): void {
 /** H17: scrub any known secret value from a string before it is logged or returned. */
 export function redact(s: string): string {
   let out = s;
-  for (const k of ["ALPACA_API_SECRET_KEY", "ALPACA_API_KEY_ID", "SMTP_PASS", "IMAP_PASS", "GEMINI_API_KEY", "OPENROUTER_API_KEY", "ANTHROPIC_API_KEY", "FINNHUB_API_KEY", "FINNHUB_SANDBOX_KEY", "CRON_SECRET", "DATABASE_URL", "MARKETAUX_API_TOKEN", "ALPHAVANTAGE_API_KEY"]) {
+  for (const k of ["ALPACA_API_SECRET_KEY", "ALPACA_API_KEY_ID", "SMTP_PASS", "SMTP_PASSog", "IMAP_PASS", "GEMINI_API_KEY", "OPENROUTER_API_KEY", "ANTHROPIC_API_KEY", "FINNHUB_API_KEY", "FINNHUB_SANDBOX_KEY", "CRON_SECRET", "DATABASE_URL", "MARKETAUX_API_TOKEN", "ALPHAVANTAGE_API_KEY"]) {
     const v = process.env[k]; if (v && v.length > 5) out = out.split(v).join("***");
   }
   return out;
