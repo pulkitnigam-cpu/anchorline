@@ -39,10 +39,10 @@ export async function llm(req: LlmRequest): Promise<LlmResult> {
     }
     if (prov === "gemini") {
       // Primary model first; on quota (429) or overload (503) fall back to the next model, so one exhausted free-tier quota does not stop the analyst.
-      const models = [env("GEMINI_MODEL", "gemini-3-flash-preview"), ...env("GEMINI_FALLBACK_MODELS", "gemini-flash-lite-latest").split(",").map((m) => m.trim()).filter(Boolean)].filter((m, i, a) => a.indexOf(m) === i);
+      const models = [env("GEMINI_MODEL", "gemini-3-flash-preview"), ...env("GEMINI_FALLBACK_MODELS", "gemini-3.1-flash-lite-preview,gemini-flash-lite-latest").split(",").map((m) => m.trim()).filter(Boolean)].filter((m, i, a) => a.indexOf(m) === i);
       let lastErr: Error | null = null;
-      // A 503 ("high demand") is usually momentary: give the last model one more try after a short pause.
-      const attempts = [...models, models[models.length - 1]];
+      // A 503 ("high demand") is usually momentary: give the fallback models one more pass after a short pause.
+      const attempts = [...models, ...models.slice(1)];
       for (const [i, model] of attempts.entries()) {
         if (i === models.length) { if (!lastErr?.message.includes("503")) break; await new Promise((res) => setTimeout(res, 2000)); }
         const body: Record<string, unknown> = { systemInstruction: { parts: [{ text: req.system }] }, contents: [{ role: "user", parts: [{ text: req.user }] }], generationConfig: { maxOutputTokens: req.maxTokens ?? 1500, temperature: 0.1, thinkingConfig: { thinkingLevel: env("GEMINI_THINKING_LEVEL", "low") }, ...(req.json ? { responseMimeType: "application/json" } : {}) } };
