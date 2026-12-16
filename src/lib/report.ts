@@ -67,7 +67,7 @@ export async function buildReport(sessionToday: string, tradingDays: string[]): 
   // ---- housekeeping ----
   const trust = await q<any>("select note from trust_updates where at > now() - interval '30 hours' order by id desc limit 3");
   const cfgChanges = await q<any>("select id, key, old_value, new_value, at from config_history where acknowledged=false order by id");
-  const mails = await q<any>("select id, from_addr, subject, sender_ok, action, summary from emails_in where received_at > now() - interval '30 hours' order by id desc limit 10");
+  const mails = await q<any>("select id, from_addr, subject, sender_ok, action, summary from emails_in where received_at > now() - interval '30 hours' and received_at > coalesce((select (v->>'at')::timestamptz from kv where k='go_live'), '-infinity'::timestamptz) order by id desc limit 10");
   const instructions = [
     ...cfgChanges.map((c: any) => `Applied: ${c.key} changed from ${JSON.stringify(c.old_value)} to ${JSON.stringify(c.new_value)} (effective ${istString(c.at)}).`),
     ...mails.filter((m: any) => m.sender_ok && m.action && /^(refused|ambiguous|rejected)/.test(m.action)).map((m: any) => `Not applied (${m.action}): ${String(m.summary ?? m.subject).slice(0, 160)}`),
