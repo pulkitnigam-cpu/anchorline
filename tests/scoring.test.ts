@@ -50,3 +50,14 @@ describe("gates & bands", () => {
     expect(outcomeFor("LONG", 100, 101)).toBe(1); expect(outcomeFor("SHORT", 100, 101)).toBe(0); expect(outcomeFor("LONG", 100, 100.1)).toBe(0.5);
   });
 });
+
+describe("price plan: cent rounding must not fail the 1.5 reward:risk floor", () => {
+  it("a 1.5R target is accepted at every price (regression: AAPL and PG rejected as '1.5 below 1.5')", () => {
+    const bad: number[] = [];
+    for (let live = 20; live <= 600; live += 0.37) {
+      const p = pricePlan({ side: "LONG", live, p0: live, prevClose: live, atrPct: 2.2096592390855827, score: 74.69, equity: 100000 });
+      if (!p.ok && p.reason.startsWith("reward:risk")) bad.push(live);
+    }
+    expect(bad).toEqual([]);
+  });
+});

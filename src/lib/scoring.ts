@@ -136,11 +136,11 @@ export function pricePlan(i: PlanInput, r: Rubrics = getRubrics()): PlanResult {
   const stop = round2(short ? entry * (1 + stopPct / 100) : entry * (1 - stopPct / 100));
   const R = round2(Math.abs(stop - entry));
   const tier = tierOrLowest<Tier>(pp.target.multiple_by_tier, i.score, (short ? r.short.gates : r.gates).trade_absolute_floor); if (!tier) return { ok: false, reason: `trade score ${i.score} below the lowest target tier` };
-  const rawPct = (tier.r! * R / entry) * 100;
+  const rawPct = tier.r! * stopPct; // R as a % of entry is stopPct; using the cent-rounded R made exactly-1.5R targets fail the 1.5 floor
   const targetPct = Math.min(rawPct, pp.target.cap_pct, pp.target.cap_atr_multiple * i.atrPct);
   const target = round2(short ? entry * (1 - targetPct / 100) : entry * (1 + targetPct / 100));
   const rewardRisk = targetPct / stopPct; // ratio of percentages (immune to cent rounding)
-  if (rewardRisk < pp.target.min_reward_to_risk - 1e-9) return { ok: false, reason: `reward:risk ${round2(rewardRisk)} below ${pp.target.min_reward_to_risk} after caps` };
+  if (rewardRisk < pp.target.min_reward_to_risk - 1e-9) return { ok: false, reason: `reward:risk ${rewardRisk.toFixed(3)} below ${pp.target.min_reward_to_risk} after caps` };
   const tierPct = sizePct(i.side, i.score, r); if (!tierPct) return { ok: false, reason: "score below the lowest sizing tier" };
   const riskPct = short ? r.short.limits.risk_per_trade_pct_max : r.price_plan.risk_per_trade_pct_max;
   const hardCap = Math.min(i.maxPositionPct ?? r.sizing.hard_cap_per_stock_pct, r.sizing.hard_cap_per_stock_pct);
